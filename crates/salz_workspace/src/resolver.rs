@@ -26,25 +26,40 @@ pub struct Resolver {
     exclude: Vec<Gitignore>,
     per_file_ignores: Vec<(Gitignore, Vec<String>)>,
     verbosity: u8,
+    warnings: Vec<String>,
 }
 
 impl Resolver {
     /// Combine `settings` and `overrides`. Fails if a selector names no rule
-    /// ID or tag, or a pattern is invalid.
+    /// ID or tag (only a warning for lenient settings, see
+    /// [`Settings::lenient_selectors`]; such names then match nothing), or a
+    /// pattern is invalid.
     pub fn new(settings: Settings, overrides: Overrides) -> Result<Self, ConfigError> {
-        let select = overrides.select.unwrap_or(settings.select);
-        let mut ignore = settings.ignore;
-        ignore.extend(overrides.ignore);
-        for name in select.iter().chain(&ignore).chain(
+        let known = |name: &String| all_rules().iter().any(|r| r.matches_selector(name));
+        let mut warnings = Vec::new();
+        let configured = settings.select.iter().chain(&settings.ignore).chain(
             settings
                 .per_file_ignores
                 .iter()
                 .flat_map(|(_, names)| names),
-        ) {
-            if !all_rules().iter().any(|r| r.matches_selector(name)) {
+        );
+        for name in configured.filter(|n| !known(n)) {
+            if settings.lenient_selectors {
+                warnings.push(format!(
+                    "unknown rule or tag `{name}` in the configuration is ignored"
+                ));
+            } else {
                 return Err(ConfigError::UnknownSelector { name: name.clone() });
             }
         }
+        let mut from_cli = overrides.select.iter().flatten().chain(&overrides.ignore);
+        if let Some(name) = from_cli.find(|n| !known(n)) {
+            return Err(ConfigError::UnknownSelector { name: name.clone() });
+        }
+
+        let select = overrides.select.unwrap_or(settings.select);
+        let mut ignore = settings.ignore;
+        ignore.extend(overrides.ignore);
 
         let root = absolute(&settings.root);
         let cwd = absolute(Path::new("."));
@@ -63,6 +78,7 @@ impl Resolver {
             exclude,
             per_file_ignores,
             verbosity: settings.verbosity,
+            warnings,
         })
     }
 
@@ -92,6 +108,11 @@ impl Resolver {
     /// Configured verbosity.
     pub fn verbosity(&self) -> u8 {
         self.verbosity
+    }
+
+    /// Problems worth telling the user about that do not stop the run.
+    pub fn warnings(&self) -> &[String] {
+        &self.warnings
     }
 }
 

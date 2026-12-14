@@ -163,7 +163,10 @@ fn check(args: &CheckArgs) -> u8 {
         exclude: args.exclude.clone(),
     };
     let resolver = match load_settings(args).and_then(|s| Resolver::new(s, overrides)) {
-        Ok(r) => r,
+        Ok(r) => {
+            print_warnings(r.warnings());
+            r
+        }
         Err(err) => {
             eprintln!("error: {err}");
             return EXIT_ERROR;

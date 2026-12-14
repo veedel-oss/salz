@@ -26,6 +26,10 @@ pub struct Settings {
     /// gitignore-style pattern → rule IDs or tags to skip for matching files.
     pub per_file_ignores: Vec<(String, Vec<String>)>,
     pub verbosity: u8,
+    /// Unknown rule IDs/tags are warnings instead of errors (set for
+    /// `.salt-lint`, which salt-lint never validated; old files often name
+    /// removed rules).
+    pub lenient_selectors: bool,
 }
 
 impl Default for Settings {
@@ -37,6 +41,7 @@ impl Default for Settings {
             exclude: Vec::new(),
             per_file_ignores: Vec::new(),
             verbosity: 0,
+            lenient_selectors: false,
         }
     }
 }
@@ -131,6 +136,7 @@ fn parse_salz_toml(path: &Path, text: &str, root: PathBuf) -> Result<Settings, C
         exclude: t.exclude,
         per_file_ignores: t.per_file_ignores.into_iter().collect(),
         verbosity: t.verbosity,
+        lenient_selectors: false,
     })
 }
 
@@ -153,6 +159,7 @@ fn parse_salt_lint(
 
     let mut settings = Settings {
         root,
+        lenient_selectors: true,
         ..Settings::default()
     };
     let mut warnings = Vec::new();
@@ -347,6 +354,7 @@ verbosity = 1
             s,
             Settings {
                 root: dir.path().to_owned(),
+                lenient_selectors: true,
                 ..Settings::default()
             }
         );

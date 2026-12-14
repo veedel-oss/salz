@@ -365,3 +365,43 @@ fn tag_lists_tags_with_rules() {
     );
     assert_eq!(lines[2], "jinja        202, 206, 209, 211");
 }
+
+#[test]
+fn salt_lint_config_with_unknown_rule_names_warns() {
+    let dir = tempfile::tempdir().unwrap();
+    write(dir.path(), "a.sls", b"a: 1\n");
+    write(
+        dir.path(),
+        ".salt-lint",
+        b"skip_list:\n  - 218\nrules:\n  801:\n    ignore: x/*\n",
+    );
+    let o = salz(dir.path(), &["check", "a.sls"]);
+    assert_eq!(o.status.code(), Some(0), "{}", stderr(&o));
+    assert!(
+        stderr(&o).contains("218") && stderr(&o).contains("801"),
+        "{}",
+        stderr(&o)
+    );
+}
+
+#[test]
+fn salt_lint_tags_with_only_unknown_names_select_nothing() {
+    let dir = tempfile::tempdir().unwrap();
+    write(dir.path(), "a.sls", BAD);
+    write(dir.path(), ".salt-lint", b"tags:\n  - nonexistent\n");
+    let o = salz(dir.path(), &["check", "a.sls"]);
+    assert_eq!(
+        o.status.code(),
+        Some(0),
+        "salt-lint runs no rule here: {}",
+        stderr(&o)
+    );
+}
+
+#[test]
+fn salz_toml_with_unknown_rule_name_is_error() {
+    let dir = tempfile::tempdir().unwrap();
+    write(dir.path(), "a.sls", b"a: 1\n");
+    write(dir.path(), "salz.toml", b"ignore = [\"218\"]\n");
+    assert_eq!(salz(dir.path(), &["check", "a.sls"]).status.code(), Some(2));
+}

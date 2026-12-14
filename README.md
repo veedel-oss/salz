@@ -117,6 +117,10 @@ An existing `.salt-lint` is read as is:
 | `json`, `severity`, `codeclimate` | ignored with a warning; use `--output-format` |
 | `rulesdir`, `use_default_rules` | error: salz has no plugin system |
 
+Rule IDs and tags that salz does not know (for example the removed rules 215,
+218 and 801) produce a warning in a `.salt-lint` and match nothing. In
+`salz.toml` and on the command line they are an error.
+
 ## pre-commit
 
 ```yaml
