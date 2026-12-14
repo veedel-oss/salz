@@ -6,7 +6,7 @@ use std::path::{Component, Path, PathBuf};
 use std::sync::OnceLock;
 
 use minijinja::value::{Rest, Serde, Value};
-use minijinja::{Environment, Error, ErrorKind, State, UndefinedBehavior};
+use minijinja::{AutoEscape, Environment, Error, ErrorKind, UndefinedBehavior};
 
 use crate::stubs::{EmptyData, SaltFunctions};
 use crate::{SaltVersion, version_data};
@@ -137,6 +137,8 @@ fn load_template(root: Option<&Path>, name: &str) -> String {
 fn build_environment(root: &Path, version: SaltVersion) -> Environment<'static> {
     let mut env = Environment::new();
     env.set_undefined_behavior(UndefinedBehavior::Chainable);
+    // Salt never auto-escapes; minijinja would JSON-escape `*.yaml` names.
+    env.set_auto_escape_callback(|_| AutoEscape::None);
     env.set_fuel(Some(FUEL));
     env.set_recursion_limit(RECURSION_LIMIT);
     env.set_unknown_method_callback(minijinja_contrib::pycompat::unknown_method_callback);
@@ -160,7 +162,7 @@ fn build_environment(root: &Path, version: SaltVersion) -> Environment<'static> 
     env.add_filter("load_json", |s: String| parse(&s, "json"));
     env.add_filter("yaml", to_json_text);
     env.add_filter("json", to_json_text);
-    env.add_function("salz_import", salz_import);
+    env.add_filter("salz_parse", salz_parse);
     env.add_function("odict", |_args: Rest<Value>| {
         Value::from(BTreeMap::<String, Value>::new())
     });
@@ -208,15 +210,11 @@ fn to_json_text(value: Value) -> Result<Value, Error> {
         .map_err(|e| invalid(e.to_string()))
 }
 
-/// `{% import_yaml "f" as x %}` after rewriting: render `f` (relative to the
-/// current template) and parse it; missing or invalid → empty mapping.
-fn salz_import(state: &State, name: String, kind: String) -> Result<Value, Error> {
-    let text = state.get_template(&name)?.render(())?;
-    if kind == "text" {
-        return Ok(Value::from(text));
-    }
+/// `{% import_yaml "f" as x %}` after rewriting: parse the included text;
+/// missing, empty or invalid → empty mapping.
+fn salz_parse(text: String, kind: String) -> Value {
     match parse(&text, &kind) {
-        Ok(v) if !v.is_none() => Ok(v),
-        _ => Ok(Value::from(BTreeMap::<String, Value>::new())),
+        Ok(v) if !v.is_none() => v,
+        _ => Value::from(BTreeMap::<String, Value>::new()),
     }
 }

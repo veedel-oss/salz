@@ -104,7 +104,9 @@ declaration is checked:
   undefined, except `load_yaml`, `load_json`, `yaml`, `json` and `odict`.
   Templates load only from inside the project root (the configuration
   file's directory); missing ones are empty. A render needing more than 10
-  million instructions or 64 levels of nesting is abandoned.
+  million instructions or 64 levels of nesting (imports included) is
+  abandoned. Imported files are rendered in the importing file's render and
+  see its variables.
 - States: top-level keys other than `include`, `exclude` and `extend` are
   state IDs (`extend` is searched one level down); inside an ID, every key
   not starting with `__` is `module.function`, or `module` with the function

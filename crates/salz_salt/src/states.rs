@@ -381,6 +381,51 @@ mod tests {
     }
 
     #[test]
+    fn imported_yaml_is_not_escaped() {
+        let fx = Fixture::new();
+        fx.write("d.yaml", "name: {{ 'web' }}-{{ 'a<b' }}\n");
+        let src = "{% import_yaml 'd.yaml' as d %}\n{{ d.name }}:\n  pkg.installed: []\n";
+        assert_eq!(
+            fx.states("a.sls", src).unwrap(),
+            vec![state("web-a<b", "pkg", Some("installed"))]
+        );
+    }
+
+    #[test]
+    fn self_import_yaml_is_render_error() {
+        let fx = Fixture::new();
+        fx.write("self.yaml", "{% import_yaml 'self.yaml' as x %}\na: 1\n");
+        let src = "{% import_yaml 'self.yaml' as x %}\nweb:\n  pkg.installed: []\n";
+        let err = fx.states("a.sls", src).unwrap_err();
+        assert!(matches!(err, RenderError::Jinja(_)), "{err}");
+    }
+
+    #[test]
+    fn import_yaml_cycle_is_render_error() {
+        let fx = Fixture::new();
+        fx.write("y1.yaml", "{% import_yaml 'y2.yaml' as y %}\na: 1\n");
+        fx.write("y2.yaml", "{% import_json 'y1.yaml' as y %}\nb: 1\n");
+        let src = "{% import_yaml 'y1.yaml' as x %}\nweb:\n  pkg.installed: []\n";
+        let err = fx.states("a.sls", src).unwrap_err();
+        assert!(matches!(err, RenderError::Jinja(_)), "{err}");
+    }
+
+    #[test]
+    fn imports_share_the_fuel_limit() {
+        let fx = Fixture::new();
+        fx.write(
+            "heavy.yaml",
+            "{% for i in range(3000) %}{% for j in range(1000) %}{% endfor %}{% endfor %}x: 1\n",
+        );
+        let src = "{% for n in range(30) %}{% import_yaml 'heavy.yaml' as h %}{% endfor %}\n\
+                   web:\n  pkg.installed: []\n";
+        let start = Instant::now();
+        let err = fx.states("a.sls", src).unwrap_err();
+        assert!(matches!(err, RenderError::Jinja(_)), "{err}");
+        assert!(start.elapsed().as_secs_f64() < 1.0, "{:?}", start.elapsed());
+    }
+
+    #[test]
     fn runaway_loop_hits_fuel_limit() {
         let src =
             "{% for i in range(100000) %}{% for j in range(100000) %}{% endfor %}{% endfor %}";

@@ -88,12 +88,20 @@ fn rewrite_tag(c: &Captures, open_loads: &mut Vec<(String, String)>) -> Option<S
     let tag_text = |inner: &str| format!("{{%{left} {inner} {right}%}}");
     match tag {
         "import_yaml" | "import_json" | "import_text" => {
+            // Included in the same render, so imports share its fuel and
+            // nesting limit: a recursive import is a render error.
             let m = IMPORT_BODY.captures(body)?;
+            let (name, var) = (&m[1], &m[2]);
             let kind = &tag["import_".len()..];
-            Some(tag_text(&format!(
-                r#"set {} = salz_import({}, "{kind}")"#,
-                &m[2], &m[1]
-            )))
+            let mut s = format!("{{%{left} set {var} %}}{{% include {name} %}}");
+            if kind == "text" {
+                s.push_str(&format!("{{% endset {right}%}}"));
+            } else {
+                s.push_str(&format!(
+                    r#"{{% endset %}}{{% set {var} = {var} | salz_parse("{kind}") {right}%}}"#
+                ));
+            }
+            Some(s)
         }
         "load_yaml" | "load_json" | "load_text" => {
             let m = LOAD_BODY.captures(body)?;
@@ -168,18 +176,18 @@ mod tests {
     }
 
     #[test]
-    fn import_yaml_becomes_set() {
+    fn import_becomes_include_in_set_block() {
         assert_eq!(
             rewrite_salt_tags(r#"{% import_yaml "defaults.yaml" as d %}"#),
-            r#"{% set d = salz_import("defaults.yaml", "yaml") %}"#
+            r#"{% set d %}{% include "defaults.yaml" %}{% endset %}{% set d = d | salz_parse("yaml") %}"#
         );
         assert_eq!(
             rewrite_salt_tags("{% import_json tpldir ~ '/x.json' as cfg %}"),
-            r#"{% set cfg = salz_import(tpldir ~ '/x.json', "json") %}"#
+            r#"{% set cfg %}{% include tpldir ~ '/x.json' %}{% endset %}{% set cfg = cfg | salz_parse("json") %}"#
         );
         assert_eq!(
             rewrite_salt_tags("{%import_text 'motd.txt' as motd%}"),
-            r#"{% set motd = salz_import('motd.txt', "text") %}"#
+            r#"{% set motd %}{% include 'motd.txt' %}{% endset %}"#
         );
     }
 
@@ -209,7 +217,7 @@ mod tests {
     fn whitespace_control_kept() {
         assert_eq!(
             rewrite_salt_tags(r#"{%- import_yaml "d.yaml" as d -%}"#),
-            r#"{%- set d = salz_import("d.yaml", "yaml") -%}"#
+            r#"{%- set d %}{% include "d.yaml" %}{% endset %}{% set d = d | salz_parse("yaml") -%}"#
         );
         assert_eq!(
             rewrite_salt_tags("{%- load_yaml as x +%}a{%+ endload -%}"),
@@ -222,7 +230,7 @@ mod tests {
         let src = "{% raw %}{% import_yaml 'a' as b %}{% endraw %}{% import_yaml 'c' as d %}";
         assert_eq!(
             rewrite_salt_tags(src),
-            r#"{% raw %}{% import_yaml 'a' as b %}{% endraw %}{% set d = salz_import('c', "yaml") %}"#
+            r#"{% raw %}{% import_yaml 'a' as b %}{% endraw %}{% set d %}{% include 'c' %}{% endset %}{% set d = d | salz_parse("yaml") %}"#
         );
     }
 

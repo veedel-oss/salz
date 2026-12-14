@@ -170,7 +170,7 @@ rendering. Every rewrite keeps the line count of the source unchanged:
 
 | Salt | Rewritten to |
 |---|---|
-| `{% import_yaml "f" as x %}` (also `import_json`, `import_text`) | `{% set x = salz_import("f", "yaml") %}` |
+| `{% import_yaml "f" as x %}` (also `import_json`, `import_text`) | `{% set x %}{% include "f" %}{% endset %}{% set x = x \| salz_parse("yaml") %}` (amended after review: an import renders inside the same render, so it shares the fuel and nesting limits; the imported file sees the caller's variables, unlike Jinja's `import`) |
 | `{% load_yaml as x %}…{% endload %}` (also `load_json`, `load_text`) | `{% set x %}…{% endset %}{% set x = x \| load_yaml %}` |
 | `{% profile … %}` / `{% endprofile %}` | removed (body kept) |
 
@@ -184,8 +184,8 @@ Whitespace-control markers (`{%-`, `-%}`) are preserved.
 - Loader: template names resolve against the project root (same root as
   `_states` discovery); `./` and `../` relative to the importing template.
   Missing template → empty template.
-- `salz_import(name, kind)`: loads the file the same way, renders it, parses it
-  as YAML/JSON (or returns the text); missing or invalid → empty mapping.
+- `salz_parse(kind)` filter: parses an imported file's text as YAML/JSON;
+  missing, empty or invalid → empty mapping. No auto-escaping (Salt has none).
 - Context: `pillar` and `grains` are empty mappings with
   `.get(key, default=None)` returning the default (colon-delimited keys
   included); `salt` returns, for any `salt[...]` or `salt.x.y`, a callable that
