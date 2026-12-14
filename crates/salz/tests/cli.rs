@@ -1,0 +1,310 @@
+//! End-to-end tests of the `salz` command line.
+
+use std::fs;
+use std::io::Write;
+use std::path::Path;
+use std::process::{Command, Output, Stdio};
+
+fn salz(dir: &Path, args: &[&str]) -> Output {
+    salz_stdin(dir, args, "")
+}
+
+fn salz_stdin(dir: &Path, args: &[&str], stdin: &str) -> Output {
+    let mut child = Command::new(env!("CARGO_BIN_EXE_salz"))
+        .current_dir(dir)
+        .args(args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(stdin.as_bytes())
+        .unwrap();
+    child.wait_with_output().unwrap()
+}
+
+fn write(dir: &Path, name: &str, content: &[u8]) {
+    let path = dir.join(name);
+    fs::create_dir_all(path.parent().unwrap()).unwrap();
+    fs::write(path, content).unwrap();
+}
+
+fn stdout(o: &Output) -> String {
+    String::from_utf8_lossy(&o.stdout).into_owned()
+}
+
+fn stderr(o: &Output) -> String {
+    String::from_utf8_lossy(&o.stderr).into_owned()
+}
+
+/// `(file, line, id)` from JSON output.
+fn findings(o: &Output) -> Vec<(String, u64, String)> {
+    let v: serde_json::Value = serde_json::from_slice(&o.stdout).expect("JSON output");
+    v.as_array()
+        .unwrap()
+        .iter()
+        .map(|f| {
+            (
+                f["filename"].as_str().unwrap().to_owned(),
+                f["linenumber"].as_u64().unwrap(),
+                f["id"].as_str().unwrap().to_owned(),
+            )
+        })
+        .collect()
+}
+
+fn files_of(o: &Output) -> Vec<String> {
+    let mut f: Vec<_> = findings(o).into_iter().map(|(f, _, _)| f).collect();
+    f.dedup();
+    f
+}
+
+const BAD: &[u8] = b"a: 1 \n";
+
+#[test]
+fn default_path_is_current_directory_recursive() {
+    let dir = tempfile::tempdir().unwrap();
+    write(dir.path(), "a.sls", BAD);
+    write(dir.path(), "sub/b.sls", BAD);
+    write(dir.path(), "sub/c.txt", BAD);
+    write(dir.path(), ".hidden/d.sls", BAD);
+    write(dir.path(), "ignored/e.sls", BAD);
+    write(dir.path(), ".gitignore", b"ignored/\n");
+    let o = salz(
+        dir.path(),
+        &["check", "--isolated", "--output-format", "json"],
+    );
+    assert_eq!(o.status.code(), Some(1), "{}", stderr(&o));
+    assert_eq!(files_of(&o), ["a.sls", "sub/b.sls"]);
+}
+
+#[test]
+fn directory_walk_collects_jinja_templates() {
+    let dir = tempfile::tempdir().unwrap();
+    for name in ["s/x.jinja", "s/y.jinja2", "s/z.j2", "s/w.sls", "s/v.yml"] {
+        write(dir.path(), name, BAD);
+    }
+    let o = salz(
+        dir.path(),
+        &["check", "--isolated", "--output-format", "json", "s"],
+    );
+    assert_eq!(
+        files_of(&o),
+        ["s/w.sls", "s/x.jinja", "s/y.jinja2", "s/z.j2"]
+    );
+}
+
+#[test]
+fn explicit_file_of_any_type_is_linted() {
+    let dir = tempfile::tempdir().unwrap();
+    write(dir.path(), "v.yml", BAD);
+    let o = salz(
+        dir.path(),
+        &["check", "--isolated", "--output-format", "json", "v.yml"],
+    );
+    assert_eq!(
+        findings(&o),
+        [
+            ("v.yml".into(), 1, "201".into()),
+            ("v.yml".into(), 1, "205".into())
+        ]
+    );
+}
+
+#[test]
+fn glob_argument_is_expanded() {
+    let dir = tempfile::tempdir().unwrap();
+    write(dir.path(), "states/a/one.sls", BAD);
+    write(dir.path(), "states/two.sls", BAD);
+    write(dir.path(), "states/three.jinja", BAD);
+    let o = salz(
+        dir.path(),
+        &[
+            "check",
+            "--isolated",
+            "--output-format",
+            "json",
+            "states/**/*.sls",
+        ],
+    );
+    assert_eq!(files_of(&o), ["states/a/one.sls", "states/two.sls"]);
+    let o = salz(
+        dir.path(),
+        &[
+            "check",
+            "--isolated",
+            "--output-format",
+            "json",
+            "states/*.sls",
+        ],
+    );
+    assert_eq!(files_of(&o), ["states/two.sls"]);
+}
+
+#[test]
+fn missing_path_and_empty_glob_are_errors() {
+    let dir = tempfile::tempdir().unwrap();
+    write(dir.path(), "a.sls", BAD);
+    for arg in ["nope.sls", "nothing/*.sls"] {
+        let o = salz(
+            dir.path(),
+            &[
+                "check",
+                "--isolated",
+                "--output-format",
+                "json",
+                "a.sls",
+                arg,
+            ],
+        );
+        assert_eq!(o.status.code(), Some(2), "{arg}");
+        assert!(stderr(&o).contains(arg), "{arg}: {}", stderr(&o));
+        assert_eq!(files_of(&o), ["a.sls"], "other files are still linted");
+    }
+}
+
+#[test]
+fn dash_reads_stdin() {
+    let dir = tempfile::tempdir().unwrap();
+    let o = salz_stdin(
+        dir.path(),
+        &["check", "--isolated", "--output-format", "json", "-"],
+        "a: {{x}} \n",
+    );
+    assert_eq!(o.status.code(), Some(1));
+    assert_eq!(
+        findings(&o),
+        [("-".into(), 1, "201".into()), ("-".into(), 1, "206".into())]
+    );
+}
+
+#[test]
+fn stdin_filename_sets_name_and_type() {
+    let dir = tempfile::tempdir().unwrap();
+    let args = [
+        "check",
+        "--isolated",
+        "--output-format",
+        "json",
+        "--stdin-filename",
+        "states/a.b.sls",
+        "-",
+    ];
+    let o = salz_stdin(dir.path(), &args, "a: 1\n");
+    assert_eq!(findings(&o), [("states/a.b.sls".into(), 1, "214".into())]);
+    let o = salz_stdin(
+        dir.path(),
+        &[
+            "check",
+            "--isolated",
+            "--output-format",
+            "json",
+            "--stdin-filename",
+            "t.jinja",
+        ],
+        "\tx\n",
+    );
+    assert_eq!(
+        findings(&o),
+        [],
+        "203 is SLS-only; --stdin-filename alone reads stdin"
+    );
+}
+
+#[test]
+fn stdin_is_not_read_implicitly() {
+    let dir = tempfile::tempdir().unwrap();
+    let o = salz_stdin(
+        dir.path(),
+        &["check", "--isolated", "--output-format", "json"],
+        "a: 1 \n",
+    );
+    assert_eq!(o.status.code(), Some(0), "{}", stderr(&o));
+    assert_eq!(findings(&o), []);
+}
+
+#[test]
+fn unreadable_file_reports_error_and_continues() {
+    let dir = tempfile::tempdir().unwrap();
+    write(dir.path(), "good.sls", BAD);
+    write(dir.path(), "binary.sls", b"a: \xff\xfe\n");
+    let o = salz(
+        dir.path(),
+        &[
+            "check",
+            "--isolated",
+            "--output-format",
+            "json",
+            "good.sls",
+            "binary.sls",
+        ],
+    );
+    assert_eq!(o.status.code(), Some(2));
+    assert!(stderr(&o).contains("binary.sls"), "{}", stderr(&o));
+    assert_eq!(files_of(&o), ["good.sls"]);
+}
+
+#[test]
+fn exit_codes() {
+    let dir = tempfile::tempdir().unwrap();
+    write(dir.path(), "clean.sls", b"a: 1\n");
+    write(dir.path(), "bad.sls", BAD);
+    assert_eq!(
+        salz(dir.path(), &["check", "--isolated", "clean.sls"])
+            .status
+            .code(),
+        Some(0)
+    );
+    assert_eq!(
+        salz(dir.path(), &["check", "--isolated", "bad.sls"])
+            .status
+            .code(),
+        Some(1)
+    );
+    let o = salz(
+        dir.path(),
+        &["check", "--isolated", "--select", "nope", "clean.sls"],
+    );
+    assert_eq!(o.status.code(), Some(2));
+    assert!(stderr(&o).contains("nope"));
+    write(dir.path(), "salz.toml", b"selec = []\n");
+    assert_eq!(
+        salz(dir.path(), &["check", "clean.sls"]).status.code(),
+        Some(2)
+    );
+}
+
+#[test]
+fn text_output_and_summary() {
+    let dir = tempfile::tempdir().unwrap();
+    write(dir.path(), "bad.sls", BAD);
+    let o = salz(dir.path(), &["check", "--isolated", "bad.sls"]);
+    assert_eq!(
+        stdout(&o),
+        "bad.sls:1: 201 [INFO] Trailing whitespace\nFound 1 problem.\n"
+    );
+    let o = salz(dir.path(), &["check", "--isolated", "-q", "bad.sls"]);
+    assert_eq!(stdout(&o), "bad.sls:1: 201 [INFO] Trailing whitespace\n");
+}
+
+#[test]
+fn verbose_lists_checked_files_on_stderr() {
+    let dir = tempfile::tempdir().unwrap();
+    write(dir.path(), "a.sls", b"a: 1\n");
+    let o = salz(dir.path(), &["check", "--isolated", "-v", "a.sls"]);
+    assert!(stderr(&o).contains("a.sls"), "{}", stderr(&o));
+    assert_eq!(stdout(&o), "");
+}
+
+#[test]
+fn config_verbosity_counts_like_v() {
+    let dir = tempfile::tempdir().unwrap();
+    write(dir.path(), "a.sls", b"a: 1\n");
+    write(dir.path(), ".salt-lint", b"verbosity: 1\n");
+    let o = salz(dir.path(), &["check", "a.sls"]);
+    assert!(stderr(&o).contains("a.sls"), "{}", stderr(&o));
+}

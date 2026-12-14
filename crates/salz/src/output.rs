@@ -10,15 +10,32 @@ pub struct Reported {
     pub finding: Finding,
 }
 
+/// How to print text output.
+#[derive(Debug, Clone, Copy)]
+pub struct Style {
+    pub color: bool,
+    pub summary: bool,
+}
+
+const BOLD: &str = "\x1b[1m";
+const RED: &str = "\x1b[31m";
+const DIM: &str = "\x1b[2m";
+const RESET: &str = "\x1b[0m";
+
 /// `path:line: ID [SEVERITY] message` per finding, then a summary line.
-pub fn write_text(out: &mut impl Write, reported: &[Reported]) -> io::Result<()> {
+pub fn write_text(out: &mut impl Write, reported: &[Reported], style: Style) -> io::Result<()> {
+    let paint = |code: &'static str| if style.color { code } else { "" };
+    let (bold, red, dim, reset) = (paint(BOLD), paint(RED), paint(DIM), paint(RESET));
     for r in reported {
         let rule = r.finding.rule;
         writeln!(
             out,
-            "{}:{}: {} [{}] {}",
+            "{bold}{}:{}:{reset} {red}{}{reset} {dim}[{}]{reset} {}",
             r.path, r.finding.line, rule.id, rule.severity, rule.short
         )?;
+    }
+    if !style.summary {
+        return Ok(());
     }
     match reported.len() {
         0 => Ok(()),

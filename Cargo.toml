@@ -12,8 +12,10 @@ repository = "https://github.com/veedel-oss/salz"
 salz_linter = { path = "crates/salz_linter" }
 salz_workspace = { path = "crates/salz_workspace" }
 clap = { version = "4.6", features = ["derive"] }
+globset = "0.4"
 ignore = "0.4"
 libtest-mimic = "0.8"
+rayon = "1"
 regex = "1.13"
 serde = { version = "1", features = ["derive"] }
 serde-saphyr = "3"

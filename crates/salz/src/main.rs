@@ -1,11 +1,14 @@
 mod output;
 
-use std::io;
-use std::path::{Path, PathBuf};
+use std::io::{self, IsTerminal, Read};
+use std::path::PathBuf;
 use std::process::ExitCode;
 
 use clap::{Args, Parser, Subcommand, ValueEnum};
-use salz_workspace::{ConfigError, Overrides, Resolver, Settings, discover_config, load_config};
+use rayon::prelude::*;
+use salz_workspace::{
+    ConfigError, Overrides, Resolver, Settings, collect_files, discover_config, load_config,
+};
 
 use crate::output::Reported;
 
@@ -46,6 +49,18 @@ struct CheckArgs {
     /// Ignore all configuration files.
     #[arg(long)]
     isolated: bool,
+    /// File name to use for input read from stdin (file type, rules 205/214, ignores).
+    #[arg(long)]
+    stdin_filename: Option<PathBuf>,
+    /// Show the files being checked (repeatable); adds to `verbosity` from the configuration.
+    #[arg(long, short = 'v', action = clap::ArgAction::Count, conflicts_with = "quiet")]
+    verbose: u8,
+    /// Print findings only, without the summary line.
+    #[arg(long, short = 'q')]
+    quiet: bool,
+    /// Never colour the output (also honours NO_COLOR).
+    #[arg(long)]
+    no_color: bool,
     /// Output format.
     #[arg(long, value_enum, default_value_t = OutputFormat::Text)]
     output_format: OutputFormat,
@@ -126,25 +141,53 @@ fn check(args: &CheckArgs) -> u8 {
         }
     };
 
-    let mut errors = false;
+    let verbosity = args.verbose + resolver.verbosity();
+    let mut errors = 0usize;
     let mut reported = Vec::new();
-    for path in &args.paths {
-        if resolver.is_excluded(Path::new(path)) {
-            continue;
-        }
-        let rules = resolver.rules_for(Path::new(path));
-        match std::fs::read_to_string(path) {
-            Ok(text) => {
-                for finding in salz_linter::lint(Path::new(path), &text, &rules) {
-                    reported.push(Reported {
-                        path: path.clone(),
-                        finding,
-                    });
-                }
-            }
+
+    let read_stdin = args.paths.iter().any(|p| p == "-")
+        || (args.stdin_filename.is_some() && args.paths.is_empty());
+    if read_stdin {
+        match lint_stdin(args, &resolver) {
+            Ok(found) => reported.extend(found),
             Err(err) => {
-                eprintln!("error: {path}: {err}");
-                errors = true;
+                eprintln!("error: stdin: {err}");
+                errors += 1;
+            }
+        }
+    }
+
+    let mut paths: Vec<String> = args.paths.iter().filter(|p| *p != "-").cloned().collect();
+    if paths.is_empty() && !read_stdin {
+        paths.push(".".to_owned());
+    }
+    let (files, collect_errors) = collect_files(&paths, &resolver);
+    for err in &collect_errors {
+        eprintln!("error: {err}");
+    }
+    errors += collect_errors.len();
+
+    let results: Vec<_> = files
+        .par_iter()
+        .map(|path| {
+            if verbosity > 0 {
+                eprintln!("Checking {}", path.display());
+            }
+            let rules = resolver.rules_for(path);
+            std::fs::read_to_string(path)
+                .map(|text| (path, salz_linter::lint(path, &text, &rules)))
+                .map_err(|err| format!("{}: {err}", path.display()))
+        })
+        .collect();
+    for result in results {
+        match result {
+            Ok((path, findings)) => reported.extend(findings.into_iter().map(|finding| Reported {
+                path: path.display().to_string(),
+                finding,
+            })),
+            Err(err) => {
+                eprintln!("error: {err}");
+                errors += 1;
             }
         }
     }
@@ -158,14 +201,44 @@ fn check(args: &CheckArgs) -> u8 {
 
     let mut stdout = io::stdout().lock();
     let written = match args.output_format {
-        OutputFormat::Text => output::write_text(&mut stdout, &reported),
+        OutputFormat::Text => {
+            let style = output::Style {
+                color: !args.no_color
+                    && std::env::var_os("NO_COLOR").is_none()
+                    && io::stdout().is_terminal(),
+                summary: !args.quiet,
+            };
+            output::write_text(&mut stdout, &reported, style)
+        }
         OutputFormat::Json => output::write_json(&mut stdout, &reported),
     };
-    if written.is_err() || errors {
+    if written.is_err() || errors > 0 {
         EXIT_ERROR
     } else if reported.is_empty() {
         EXIT_CLEAN
     } else {
         EXIT_FINDINGS
     }
+}
+
+/// Lint standard input. Without `--stdin-filename` it is treated as an SLS
+/// file and reported as `-`.
+fn lint_stdin(args: &CheckArgs, resolver: &Resolver) -> io::Result<Vec<Reported>> {
+    let mut text = String::new();
+    io::stdin().read_to_string(&mut text)?;
+    let (lint_path, shown) = match &args.stdin_filename {
+        Some(name) => (name.clone(), name.display().to_string()),
+        None => (PathBuf::from("stdin.sls"), "-".to_owned()),
+    };
+    if args.stdin_filename.is_some() && resolver.is_excluded(&lint_path) {
+        return Ok(Vec::new());
+    }
+    let rules = resolver.rules_for(&lint_path);
+    Ok(salz_linter::lint(&lint_path, &text, &rules)
+        .into_iter()
+        .map(|finding| Reported {
+            path: shown.clone(),
+            finding,
+        })
+        .collect())
 }

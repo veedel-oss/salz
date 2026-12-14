@@ -10,11 +10,13 @@ repository.workspace = true
 salz_linter.workspace = true
 salz_workspace.workspace = true
 clap.workspace = true
+rayon.workspace = true
 serde_json.workspace = true
 
 [dev-dependencies]
 libtest-mimic.workspace = true
 serde_json.workspace = true
+tempfile.workspace = true
 
 [[test]]
 name = "fixtures"

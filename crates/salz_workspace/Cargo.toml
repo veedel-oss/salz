@@ -8,6 +8,7 @@ repository.workspace = true
 
 [dependencies]
 salz_linter.workspace = true
+globset.workspace = true
 ignore.workspace = true
 serde.workspace = true
 serde-saphyr.workspace = true
