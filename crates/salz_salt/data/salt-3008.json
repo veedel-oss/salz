@@ -1,0 +1,794 @@
+{
+  "commit": "2076422ad1e18e745e8893b83a83e1169bea2b11",
+  "jinja": {
+    "filters": [
+      "append_dict_key_value",
+      "avg",
+      "base64_decode",
+      "base64_encode",
+      "check_whitelist_blacklist",
+      "compare_dicts",
+      "compare_lists",
+      "contains_whitespace",
+      "date_format",
+      "difference",
+      "dns_check",
+      "exactly_n_true",
+      "exactly_one_true",
+      "extend_dict_key_value",
+      "file_hashsum",
+      "filter_by_networks",
+      "flatten",
+      "from_entries",
+      "gen_mac",
+      "get_uid",
+      "hmac",
+      "hmac_compute",
+      "http_query",
+      "human_to_bytes",
+      "indent",
+      "intersect",
+      "ip_host",
+      "ipaddr",
+      "ipv4",
+      "ipv6",
+      "ipwrap",
+      "is_bin_file",
+      "is_empty",
+      "is_hex",
+      "is_ip",
+      "is_ipv4",
+      "is_ipv6",
+      "is_iter",
+      "is_list",
+      "is_text_file",
+      "json_decode_dict",
+      "json_decode_list",
+      "json_encode_dict",
+      "json_encode_list",
+      "json_query",
+      "list_files",
+      "mac_str_to_bytes",
+      "max",
+      "md5",
+      "method_call",
+      "min",
+      "mysql_to_dict",
+      "network_hosts",
+      "network_size",
+      "path_join",
+      "quote",
+      "rand_str",
+      "random_hash",
+      "random_sample",
+      "random_shuffle",
+      "random_str",
+      "regex_escape",
+      "regex_match",
+      "regex_replace",
+      "regex_search",
+      "sequence",
+      "set_dict_key_value",
+      "sha1",
+      "sha256",
+      "sha512",
+      "skip",
+      "sorted_ignorecase",
+      "str_to_num",
+      "strftime",
+      "substring_in_list",
+      "symmetric_difference",
+      "to_bool",
+      "to_bytes",
+      "to_camelcase",
+      "to_entries",
+      "to_num",
+      "to_snake_case",
+      "tojson",
+      "traverse",
+      "union",
+      "unique",
+      "update_dict_key_value",
+      "uuid",
+      "which",
+      "yaml_dquote",
+      "yaml_encode",
+      "yaml_squote"
+    ],
+    "globals": [
+      "ifelse",
+      "odict",
+      "raise",
+      "show_full_context"
+    ],
+    "tests": [
+      "equalto",
+      "list",
+      "match"
+    ]
+  },
+  "salt_version": "3008.6",
+  "states": {
+    "acl": [
+      "absent",
+      "list_absent",
+      "list_present",
+      "present"
+    ],
+    "alias": [
+      "absent",
+      "present"
+    ],
+    "ansible": [
+      "playbooks"
+    ],
+    "apache": [
+      "configfile"
+    ],
+    "apache_conf": [
+      "disabled",
+      "enabled"
+    ],
+    "apache_module": [
+      "disabled",
+      "enabled"
+    ],
+    "apache_site": [
+      "disabled",
+      "enabled"
+    ],
+    "appx": [
+      "absent"
+    ],
+    "archive": [
+      "extracted"
+    ],
+    "assistive": [
+      "installed"
+    ],
+    "at": [
+      "absent",
+      "mod_watch",
+      "present",
+      "watch"
+    ],
+    "beacon": [
+      "absent",
+      "disabled",
+      "enabled",
+      "present"
+    ],
+    "blockdev": [
+      "formatted",
+      "tuned"
+    ],
+    "certutil": [
+      "add_store",
+      "del_store"
+    ],
+    "chocolatey": [
+      "bootstrapped",
+      "installed",
+      "source_present",
+      "unbootstrapped",
+      "uninstalled",
+      "upgraded"
+    ],
+    "cloud": [
+      "absent",
+      "present",
+      "profile",
+      "volume_absent",
+      "volume_attached",
+      "volume_detached",
+      "volume_present"
+    ],
+    "cmd": [
+      "call",
+      "mod_watch",
+      "run",
+      "script",
+      "wait",
+      "wait_call",
+      "wait_script"
+    ],
+    "cron": [
+      "absent",
+      "env_absent",
+      "env_present",
+      "file",
+      "present"
+    ],
+    "debconf": [
+      "set",
+      "set_file"
+    ],
+    "disk": [
+      "status"
+    ],
+    "dism": [
+      "capability_installed",
+      "capability_removed",
+      "feature_installed",
+      "feature_removed",
+      "kb_removed",
+      "package_installed",
+      "package_removed",
+      "provisioned_package_installed"
+    ],
+    "dsc_resource": [
+      "managed"
+    ],
+    "environ": [
+      "setenv"
+    ],
+    "etcd": [
+      "directory",
+      "mod_watch",
+      "rm",
+      "set",
+      "wait_rm",
+      "wait_set"
+    ],
+    "event": [
+      "send",
+      "wait"
+    ],
+    "file": [
+      "absent",
+      "accumulated",
+      "append",
+      "blockreplace",
+      "cached",
+      "comment",
+      "copy",
+      "decode",
+      "directory",
+      "exists",
+      "hardlink",
+      "keyvalue",
+      "line",
+      "managed",
+      "missing",
+      "mknod",
+      "mod_beacon",
+      "mod_run_check_cmd",
+      "not_cached",
+      "patch",
+      "prepend",
+      "pruned",
+      "recurse",
+      "rename",
+      "replace",
+      "retention_schedule",
+      "serialize",
+      "shortcut",
+      "symlink",
+      "tidied",
+      "touch",
+      "uncomment"
+    ],
+    "firewall": [
+      "check"
+    ],
+    "firewalld": [
+      "present",
+      "service"
+    ],
+    "git": [
+      "cloned",
+      "config_set",
+      "config_unset",
+      "detached",
+      "latest",
+      "present"
+    ],
+    "gpg": [
+      "absent",
+      "present"
+    ],
+    "grains": [
+      "absent",
+      "append",
+      "exists",
+      "list_absent",
+      "list_present",
+      "present"
+    ],
+    "group": [
+      "absent",
+      "present"
+    ],
+    "highstate_doc": [
+      "note"
+    ],
+    "host": [
+      "absent",
+      "only",
+      "present"
+    ],
+    "http": [
+      "query",
+      "wait_for_successful_query"
+    ],
+    "idem": [
+      "state"
+    ],
+    "ini": [
+      "options_absent",
+      "options_present",
+      "sections_absent",
+      "sections_present"
+    ],
+    "ipset": [
+      "absent",
+      "flush",
+      "present",
+      "set_absent",
+      "set_present"
+    ],
+    "iptables": [
+      "append",
+      "chain_absent",
+      "chain_present",
+      "delete",
+      "flush",
+      "insert",
+      "mod_aggregate",
+      "set_policy"
+    ],
+    "keyboard": [
+      "system",
+      "xorg"
+    ],
+    "keychain": [
+      "default_keychain",
+      "installed",
+      "uninstalled"
+    ],
+    "kmod": [
+      "absent",
+      "present"
+    ],
+    "lgpo": [
+      "set"
+    ],
+    "lgpo_reg": [
+      "refresh_policy",
+      "value_absent",
+      "value_disabled",
+      "value_present"
+    ],
+    "license": [
+      "activate"
+    ],
+    "locale": [
+      "present",
+      "system"
+    ],
+    "logrotate": [
+      "set"
+    ],
+    "loop": [
+      "until",
+      "until_no_eval"
+    ],
+    "lvm": [
+      "lv_absent",
+      "lv_present",
+      "pv_absent",
+      "pv_present",
+      "vg_absent",
+      "vg_present"
+    ],
+    "macdefaults": [
+      "absent",
+      "write"
+    ],
+    "macpackage": [
+      "installed"
+    ],
+    "makeconf": [
+      "absent",
+      "present"
+    ],
+    "module": [
+      "run",
+      "wait"
+    ],
+    "mount": [
+      "fstab_absent",
+      "fstab_present",
+      "mod_watch",
+      "mounted",
+      "swap",
+      "unmounted"
+    ],
+    "netacl": [
+      "filter",
+      "managed",
+      "term"
+    ],
+    "netconfig": [
+      "commit_cancelled",
+      "commit_confirmed",
+      "managed",
+      "replace_pattern",
+      "saved"
+    ],
+    "netntp": [
+      "managed"
+    ],
+    "netsnmp": [
+      "managed"
+    ],
+    "netusers": [
+      "managed"
+    ],
+    "network": [
+      "managed",
+      "routes",
+      "system"
+    ],
+    "nftables": [
+      "append",
+      "chain_absent",
+      "chain_present",
+      "delete",
+      "flush",
+      "insert",
+      "set_policy",
+      "table_absent",
+      "table_present"
+    ],
+    "ntp": [
+      "managed"
+    ],
+    "pip": [
+      "installed",
+      "pip_has_exceptions_mod",
+      "pip_has_internal_exceptions_mod",
+      "purge_pip",
+      "removed",
+      "uptodate"
+    ],
+    "pkg": [
+      "downloaded",
+      "group_installed",
+      "held",
+      "installed",
+      "latest",
+      "mod_aggregate",
+      "mod_beacon",
+      "mod_init",
+      "mod_watch",
+      "patch_downloaded",
+      "patch_installed",
+      "purged",
+      "removed",
+      "unheld",
+      "uptodate"
+    ],
+    "pkgbuild": [
+      "built",
+      "repo"
+    ],
+    "pkgng": [
+      "update_packaging_site"
+    ],
+    "pkgrepo": [
+      "absent",
+      "managed"
+    ],
+    "postgres_cluster": [
+      "absent",
+      "present"
+    ],
+    "postgres_database": [
+      "absent",
+      "present"
+    ],
+    "postgres_extension": [
+      "absent",
+      "present"
+    ],
+    "postgres_group": [
+      "absent",
+      "present"
+    ],
+    "postgres_initdb": [
+      "present"
+    ],
+    "postgres_language": [
+      "absent",
+      "present"
+    ],
+    "postgres_privileges": [
+      "absent",
+      "present"
+    ],
+    "postgres_schema": [
+      "absent",
+      "present"
+    ],
+    "postgres_tablespace": [
+      "absent",
+      "present"
+    ],
+    "postgres_user": [
+      "absent",
+      "present"
+    ],
+    "powercfg": [
+      "set_timeout"
+    ],
+    "process": [
+      "absent"
+    ],
+    "proxy": [
+      "managed"
+    ],
+    "pyenv": [
+      "absent",
+      "install_pyenv",
+      "installed"
+    ],
+    "quota": [
+      "mode"
+    ],
+    "rabbitmq_cluster": [
+      "joined"
+    ],
+    "rabbitmq_plugin": [
+      "disabled",
+      "enabled"
+    ],
+    "rabbitmq_policy": [
+      "absent",
+      "present"
+    ],
+    "rabbitmq_upstream": [
+      "absent",
+      "present"
+    ],
+    "rabbitmq_user": [
+      "absent",
+      "present"
+    ],
+    "rabbitmq_vhost": [
+      "absent",
+      "present"
+    ],
+    "raid": [
+      "absent",
+      "present"
+    ],
+    "reg": [
+      "absent",
+      "key_absent",
+      "present"
+    ],
+    "salt": [
+      "function",
+      "parallel_runners",
+      "runner",
+      "state",
+      "wait_for_event",
+      "wheel"
+    ],
+    "salt_proxy": [
+      "configure_proxy"
+    ],
+    "saltutil": [
+      "sync_all",
+      "sync_beacons",
+      "sync_clouds",
+      "sync_engines",
+      "sync_executors",
+      "sync_grains",
+      "sync_log_handlers",
+      "sync_matchers",
+      "sync_modules",
+      "sync_output",
+      "sync_outputters",
+      "sync_pillar",
+      "sync_proxymodules",
+      "sync_renderers",
+      "sync_resources",
+      "sync_returners",
+      "sync_sdb",
+      "sync_serializers",
+      "sync_states",
+      "sync_thorium",
+      "sync_tops",
+      "sync_utils",
+      "sync_wrapper"
+    ],
+    "schedule": [
+      "absent",
+      "disabled",
+      "enabled",
+      "present"
+    ],
+    "selinux": [
+      "boolean",
+      "fcontext_policy_absent",
+      "fcontext_policy_applied",
+      "fcontext_policy_present",
+      "mod_aggregate",
+      "mode",
+      "module",
+      "module_install",
+      "module_remove",
+      "port_policy_absent",
+      "port_policy_present"
+    ],
+    "service": [
+      "dead",
+      "disabled",
+      "enabled",
+      "masked",
+      "mod_beacon",
+      "mod_watch",
+      "running",
+      "unmasked"
+    ],
+    "shortcut": [
+      "present"
+    ],
+    "ssh_auth": [
+      "absent",
+      "manage",
+      "present"
+    ],
+    "ssh_known_hosts": [
+      "absent",
+      "present"
+    ],
+    "ssh_pki": [
+      "certificate_managed",
+      "certificate_managed_ssh",
+      "private_key_managed",
+      "private_key_managed_ssh",
+      "public_key_managed"
+    ],
+    "stateconf": [],
+    "status": [
+      "loadavg",
+      "process"
+    ],
+    "sysctl": [
+      "present"
+    ],
+    "sysfs": [
+      "present"
+    ],
+    "syslog_ng": [
+      "config",
+      "reloaded",
+      "started",
+      "stopped"
+    ],
+    "system": [
+      "computer_desc",
+      "computer_name",
+      "hostname",
+      "join_domain",
+      "reboot",
+      "shutdown",
+      "workgroup"
+    ],
+    "task": [
+      "absent",
+      "present"
+    ],
+    "test": [
+      "check_pillar",
+      "configurable_test_state",
+      "fail_with_changes",
+      "fail_without_changes",
+      "mod_watch",
+      "nop",
+      "show_notification",
+      "succeed_with_changes",
+      "succeed_without_changes"
+    ],
+    "timezone": [
+      "system"
+    ],
+    "tls": [
+      "valid_certificate"
+    ],
+    "uptime": [
+      "monitored"
+    ],
+    "user": [
+      "absent",
+      "present"
+    ],
+    "virtualenv": [
+      "managed"
+    ],
+    "win_dacl": [
+      "absent",
+      "disinherit",
+      "inherit",
+      "present"
+    ],
+    "win_dns_client": [
+      "dns_dhcp",
+      "dns_exists",
+      "primary_suffix"
+    ],
+    "win_firewall": [
+      "add_rule",
+      "disabled",
+      "enabled"
+    ],
+    "win_iis": [
+      "container_setting",
+      "create_app",
+      "create_apppool",
+      "create_binding",
+      "create_cert_binding",
+      "create_vdir",
+      "deployed",
+      "remove_app",
+      "remove_apppool",
+      "remove_binding",
+      "remove_cert_binding",
+      "remove_site",
+      "remove_vdir",
+      "set_app",
+      "webconfiguration_settings"
+    ],
+    "win_path": [
+      "absent",
+      "exists"
+    ],
+    "win_pki": [
+      "import_cert",
+      "remove_cert"
+    ],
+    "win_servermanager": [
+      "installed",
+      "removed"
+    ],
+    "win_smtp_server": [
+      "active_log_format",
+      "connection_ip_list",
+      "relay_ip_list",
+      "server_setting"
+    ],
+    "win_snmp": [
+      "agent_settings",
+      "auth_traps_enabled",
+      "community_names"
+    ],
+    "winrepo": [
+      "genrepo"
+    ],
+    "wua": [
+      "installed",
+      "removed",
+      "uptodate"
+    ],
+    "wusa": [
+      "installed",
+      "uninstalled"
+    ],
+    "x509": [
+      "certificate_managed",
+      "certificate_managed_ssh",
+      "crl_managed",
+      "csr_managed",
+      "pem_managed",
+      "private_key_managed",
+      "private_key_managed_ssh"
+    ],
+    "xattr": [
+      "delete",
+      "exists"
+    ]
+  }
+}

@@ -1,0 +1,640 @@
+# State modules provided by Salt extensions, and modules removed from
+# Salt core without a maintained successor.
+# Drafted by tools/salt-data/scan_extensions.py on 2026-12-15
+# from the salt-extensions GitHub organisation; reviewed by hand.
+# Table names are package names normalised as pip does (PEP 503).
+
+[saltext-acme]
+url = "https://github.com/salt-extensions/saltext-acme"
+states = [
+    "acme",
+]
+
+[saltext-apache]
+url = "https://github.com/salt-extensions/saltext-apache"
+states = [
+    "apache",
+    "apache_conf",
+    "apache_module",
+    "apache_site",
+]
+
+[saltext-azurerm]
+url = "https://github.com/salt-extensions/saltext-azurerm"
+states = [
+    "azurerm_compute",
+    "azurerm_compute_availability_set",
+    "azurerm_compute_virtual_machine",
+    "azurerm_dns",
+    "azurerm_keyvault_key",
+    "azurerm_keyvault_secret",
+    "azurerm_keyvault_vault",
+    "azurerm_network",
+    "azurerm_resource",
+]
+
+[saltext-bmc]
+url = "https://github.com/salt-extensions/saltext-bmc"
+states = [
+    "bmc",
+    "bmc_host",
+]
+
+[saltext-boto3]
+url = "https://github.com/salt-extensions/saltext-boto3"
+states = [
+    "boto3_apigateway",
+    "boto3_asg",
+    "boto3_cfn",
+    "boto3_cloudfront",
+    "boto3_cloudtrail",
+    "boto3_cloudwatch_alarm",
+    "boto3_cloudwatch_event",
+    "boto3_cognitoidentity",
+    "boto3_datapipeline",
+    "boto3_dynamodb",
+    "boto3_ec2",
+    "boto3_elasticache",
+    "boto3_elasticsearch",
+    "boto3_elb",
+    "boto3_elbv2",
+    "boto3_iam",
+    "boto3_iam_role",
+    "boto3_iot",
+    "boto3_kinesis",
+    "boto3_kms",
+    "boto3_lambda",
+    "boto3_rds",
+    "boto3_route53",
+    "boto3_s3",
+    "boto3_s3_bucket",
+    "boto3_secgroup",
+    "boto3_secretsmanager",
+    "boto3_sns",
+    "boto3_sqs",
+    "boto3_vpc",
+]
+
+[saltext-btrfs]
+url = "https://github.com/salt-extensions/saltext-btrfs"
+states = [
+    "btrfs",
+]
+
+[saltext-consul]
+url = "https://github.com/salt-extensions/saltext-consul"
+states = [
+    "consul",
+]
+
+[saltext-dell]
+url = "https://github.com/salt-extensions/saltext-dell"
+states = [
+    "dell",
+]
+
+[saltext-dockermod]
+url = "https://github.com/salt-extensions/saltext-dockermod"
+states = [
+    "docker_container",
+    "docker_image",
+    "docker_network",
+    "docker_volume",
+]
+
+[saltext-elasticsearch]
+url = "https://github.com/salt-extensions/saltext-elasticsearch"
+states = [
+    "elasticsearch",
+]
+
+[saltext-freebsd]
+url = "https://github.com/salt-extensions/saltext-freebsd"
+states = [
+    "sysrc",
+]
+
+[saltext-gentoo]
+url = "https://github.com/salt-extensions/saltext-gentoo"
+states = [
+    "eselect",
+    "makeconf",
+    "portage_config",
+]
+
+[saltext-github]
+url = "https://github.com/salt-extensions/saltext-github"
+states = [
+    "actions",
+    "deploy_key",
+    "environment",
+    "github",
+    "github_org",
+    "github_repo",
+    "label",
+    "pages",
+    "repo",
+    "ruleset",
+]
+
+[saltext-grafana]
+url = "https://github.com/salt-extensions/saltext-grafana"
+states = [
+    "grafana",
+    "grafana4_dashboard",
+    "grafana4_datasource",
+    "grafana4_org",
+    "grafana4_user",
+    "grafana_dashboard",
+    "grafana_datasource",
+]
+
+[saltext-helm]
+url = "https://github.com/salt-extensions/saltext-helm"
+states = [
+    "helm",
+]
+
+[saltext-incus]
+url = "https://github.com/salt-extensions/saltext-incus"
+states = [
+    "incus",
+]
+
+[saltext-influxdb]
+url = "https://github.com/salt-extensions/saltext-influxdb"
+states = [
+    "influxdb08_database",
+    "influxdb08_user",
+    "influxdb_continuous_query",
+    "influxdb_database",
+    "influxdb_retention_policy",
+    "influxdb_user",
+]
+
+[saltext-kafka]
+url = "https://github.com/salt-extensions/saltext-kafka"
+states = [
+    "kafka",
+]
+
+[saltext-kubernetes]
+url = "https://github.com/salt-extensions/saltext-kubernetes"
+states = [
+    "kubernetes",
+]
+
+[saltext-ldap]
+url = "https://github.com/salt-extensions/saltext-ldap"
+states = [
+    "ldap",
+]
+
+[saltext-mongodb]
+url = "https://github.com/salt-extensions/saltext-mongodb"
+states = [
+    "mongodb_database",
+    "mongodb_user",
+]
+
+[saltext-mysql]
+url = "https://github.com/salt-extensions/saltext-mysql"
+states = [
+    "mysql_database",
+    "mysql_grants",
+    "mysql_query",
+    "mysql_user",
+]
+
+[saltext-nebula]
+url = "https://github.com/salt-extensions/saltext-nebula"
+states = [
+    "nebula",
+]
+
+[saltext-pagerduty]
+url = "https://github.com/salt-extensions/saltext-pagerduty"
+states = [
+    "pagerduty",
+    "pagerduty_escalation_policy",
+    "pagerduty_schedule",
+    "pagerduty_service",
+    "pagerduty_user",
+]
+
+[saltext-pushover]
+url = "https://github.com/salt-extensions/saltext-pushover"
+states = [
+    "pushover",
+]
+
+[saltext-redis]
+url = "https://github.com/salt-extensions/saltext-redis"
+states = [
+    "redis",
+]
+
+[saltext-rsync]
+url = "https://github.com/salt-extensions/saltext-rsync"
+states = [
+    "rsync",
+]
+
+[saltext-snap]
+url = "https://github.com/salt-extensions/saltext-snap"
+states = [
+    "snap",
+]
+
+[saltext-snapper-state]
+url = "https://github.com/salt-extensions/saltext-snapper-state"
+states = [
+    "snapper",
+]
+
+[saltext-splunk]
+url = "https://github.com/salt-extensions/saltext-splunk"
+states = [
+    "splunk",
+    "splunk_search",
+]
+
+[saltext-sqlite3]
+url = "https://github.com/salt-extensions/saltext-sqlite3"
+states = [
+    "sqlite3",
+]
+
+[saltext-vault]
+url = "https://github.com/salt-extensions/saltext-vault"
+states = [
+    "vault",
+    "vault_approle",
+    "vault_db",
+    "vault_gpg",
+    "vault_pki",
+    "vault_plugin",
+    "vault_policy",
+    "vault_secret",
+    "vault_ssh",
+]
+
+[saltext-vcf]
+url = "https://github.com/salt-extensions/saltext-vcf"
+states = [
+    "vcf_avi",
+    "vcf_cluster_config",
+    "vcf_esxi_ad_auth",
+    "vcf_esxi_advanced",
+    "vcf_esxi_auth_proxy",
+    "vcf_esxi_firewall",
+    "vcf_esxi_host",
+    "vcf_esxi_localsh",
+    "vcf_esxi_netdump",
+    "vcf_esxi_ntp",
+    "vcf_esxi_service",
+    "vcf_esxi_syslog",
+    "vcf_esxi_vlcm",
+    "vcf_hcx",
+    "vcf_installer_appliance",
+    "vcf_installer_bringup",
+    "vcf_installer_topology",
+    "vcf_nsx_cluster_vip",
+    "vcf_nsx_dhcp",
+    "vcf_nsx_dns_servers",
+    "vcf_nsx_firewall_rule",
+    "vcf_nsx_group",
+    "vcf_nsx_ip_discovery_profile",
+    "vcf_nsx_ldap",
+    "vcf_nsx_localos_user",
+    "vcf_nsx_mac_discovery_profile",
+    "vcf_nsx_manager_service",
+    "vcf_nsx_node_services",
+    "vcf_nsx_ntp_servers",
+    "vcf_nsx_role_binding",
+    "vcf_nsx_security_policy",
+    "vcf_nsx_segment",
+    "vcf_nsx_segment_security_profile",
+    "vcf_nsx_service",
+    "vcf_nsx_syslog_exporter",
+    "vcf_nsx_telemetry",
+    "vcf_nsx_tier0",
+    "vcf_nsx_tier1",
+    "vcf_nsx_transport_zone",
+    "vcf_nsx_uplink_profile",
+    "vcf_nsx_vidm",
+    "vcf_sddc_domain",
+    "vcf_sddc_host",
+    "vcf_sddc_manager",
+    "vcf_sddc_manager_local_accounts",
+    "vcf_sddc_manager_password_policy",
+    "vcf_sddc_manager_tls_min_version",
+    "vcf_sddc_manager_tls_profile",
+    "vcf_vc_patch",
+    "vcf_vccluster_resource_pool",
+    "vcf_vcenter_ad_domain",
+    "vcf_vcenter_advanced_option",
+    "vcf_vcenter_appliance",
+    "vcf_vcenter_appliances",
+    "vcf_vcenter_cluster",
+    "vcf_vcenter_content_library",
+    "vcf_vcenter_custom_attribute",
+    "vcf_vcenter_datacenter",
+    "vcf_vcenter_dvs_nioc",
+    "vcf_vcenter_dvs_nioc_vccluster",
+    "vcf_vcenter_folder",
+    "vcf_vcenter_host",
+    "vcf_vcenter_localos_user",
+    "vcf_vcenter_shell",
+    "vcf_vcenter_statistics",
+    "vcf_vcenter_storage_policy",
+    "vcf_vcenter_supervisor_service",
+    "vcf_vcenter_vm",
+    "vcf_vcenter_vm_class",
+    "vcf_vcf_services",
+    "vcf_vcfops_credential",
+    "vcf_vcfops_role",
+    "vcf_vcfops_supermetric",
+    "vcf_vcfops_user",
+    "vcf_vim_cluster_config",
+    "vcf_vim_cluster_evc",
+    "vcf_vim_datastore_file",
+    "vcf_vim_drs_rule",
+    "vcf_vim_dvs",
+    "vcf_vim_extension",
+    "vcf_vim_first_class_disk",
+    "vcf_vim_host_acceptance",
+    "vcf_vim_host_certificate",
+    "vcf_vim_host_config",
+    "vcf_vim_host_datastore",
+    "vcf_vim_host_dns",
+    "vcf_vim_host_hyperthreading",
+    "vcf_vim_host_kernel_module",
+    "vcf_vim_host_network",
+    "vcf_vim_host_powermgmt",
+    "vcf_vim_host_snmp",
+    "vcf_vim_permission",
+    "vcf_vim_resource_pool",
+    "vcf_vim_role",
+    "vcf_vim_scheduled_task",
+    "vcf_vim_vm",
+    "vcf_vim_vm_devices",
+    "vcf_vmsp_dns",
+    "vcf_vmsp_ntp",
+    "vcf_vmsp_syslog",
+    "vcf_vrli",
+    "vcf_vrli_ad",
+    "vcf_vrli_certificate",
+    "vcf_vrli_settings",
+    "vcf_vrni",
+    "vcf_vro",
+    "vcf_vro_bootstrap",
+    "vcf_vsan_cluster",
+    "vcf_vsan_fault_domain",
+    "vcf_vsan_file_service",
+]
+
+[saltext-virt]
+url = "https://github.com/salt-extensions/saltext-virt"
+states = [
+    "virt",
+]
+
+[saltext-vmware]
+url = "https://github.com/saltstack/salt-ext-modules-vmware"
+states = [
+    "nsxt_compute_manager",
+    "nsxt_ip_blocks",
+    "nsxt_ip_pools",
+    "nsxt_license",
+    "nsxt_manager",
+    "nsxt_policy_segment",
+    "nsxt_policy_tier0",
+    "nsxt_policy_tier1",
+    "nsxt_transport_node",
+    "nsxt_transport_node_profiles",
+    "nsxt_transport_zone",
+    "nsxt_uplink_profiles",
+    "storage_policy",
+    "vmc_dhcp_profiles",
+    "vmc_distributed_firewall_rules",
+    "vmc_nat_rules",
+    "vmc_networks",
+    "vmc_org_user",
+    "vmc_public_ip",
+    "vmc_sddc",
+    "vmc_security_groups",
+    "vmc_security_rules",
+    "vmware_compliance_control",
+    "vmware_controller_metadata",
+    "vmware_datacenter",
+    "vmware_datastore",
+    "vmware_esxi",
+    "vmware_folder",
+    "vmware_license_mgr",
+    "vmware_tag",
+    "vmware_vm",
+]
+
+[saltext-winshell]
+url = "https://github.com/salt-extensions/saltext-winshell"
+states = [
+    "winshell",
+]
+
+[saltext-zabbix]
+url = "https://github.com/salt-extensions/saltext-zabbix"
+states = [
+    "zabbix_action",
+    "zabbix_host",
+    "zabbix_hostgroup",
+    "zabbix_mediatype",
+    "zabbix_template",
+    "zabbix_user",
+    "zabbix_usergroup",
+    "zabbix_usermacro",
+    "zabbix_valuemap",
+]
+
+[saltext-zfs]
+url = "https://github.com/salt-extensions/saltext-zfs"
+states = [
+    "zfs",
+    "zpool",
+]
+
+[saltext-zookeeper]
+url = "https://github.com/salt-extensions/saltext-zookeeper"
+states = [
+    "zk_concurrency",
+    "zookeeper",
+]
+
+[removed]
+states = [
+    "alternatives",
+    "apt",
+    "artifactory",
+    "augeas",
+    "aws_sqs",
+    "azurearm_compute",
+    "azurearm_dns",
+    "azurearm_network",
+    "azurearm_resource",
+    "bigip",
+    "boto_apigateway",
+    "boto_asg",
+    "boto_cfn",
+    "boto_cloudfront",
+    "boto_cloudtrail",
+    "boto_cloudwatch_alarm",
+    "boto_cloudwatch_event",
+    "boto_cognitoidentity",
+    "boto_datapipeline",
+    "boto_dynamodb",
+    "boto_ec2",
+    "boto_elasticache",
+    "boto_elasticsearch_domain",
+    "boto_elb",
+    "boto_elbv2",
+    "boto_iam",
+    "boto_iam_role",
+    "boto_iot",
+    "boto_kinesis",
+    "boto_kms",
+    "boto_lambda",
+    "boto_lc",
+    "boto_rds",
+    "boto_route53",
+    "boto_s3",
+    "boto_s3_bucket",
+    "boto_secgroup",
+    "boto_sns",
+    "boto_sqs",
+    "boto_vpc",
+    "bower",
+    "buildout",
+    "cabal",
+    "ceph",
+    "chef",
+    "chronos_job",
+    "cimc",
+    "cisconso",
+    "composer",
+    "cryptdev",
+    "csf",
+    "cyg",
+    "ddns",
+    "dellchassis",
+    "drac",
+    "dvs",
+    "elasticsearch_index",
+    "elasticsearch_index_template",
+    "esxcluster",
+    "esxdatacenter",
+    "esxi",
+    "esxvm",
+    "ethtool",
+    "gem",
+    "glance_image",
+    "glassfish",
+    "glusterfs",
+    "gnomedesktop",
+    "heat",
+    "hg",
+    "icinga2",
+    "ifttt",
+    "incron",
+    "infoblox_a",
+    "infoblox_cname",
+    "infoblox_host_record",
+    "infoblox_range",
+    "ipmi",
+    "jboss7",
+    "jenkins",
+    "junos",
+    "kapacitor",
+    "kernelpkg",
+    "keystone",
+    "keystone_domain",
+    "keystone_endpoint",
+    "keystone_group",
+    "keystone_project",
+    "keystone_role",
+    "keystone_role_grant",
+    "keystone_service",
+    "keystone_user",
+    "keystore",
+    "layman",
+    "libcloud_dns",
+    "libcloud_loadbalancer",
+    "libcloud_storage",
+    "logadm",
+    "lvs_server",
+    "lvs_service",
+    "lxc",
+    "lxd",
+    "lxd_container",
+    "lxd_image",
+    "lxd_profile",
+    "marathon_app",
+    "memcached",
+    "modjk",
+    "modjk_worker",
+    "monit",
+    "mssql_database",
+    "mssql_login",
+    "mssql_role",
+    "mssql_user",
+    "msteams",
+    "napalm_yang",
+    "neutron_network",
+    "neutron_secgroup",
+    "neutron_secgroup_rule",
+    "neutron_subnet",
+    "nexus",
+    "nfs_export",
+    "npm",
+    "nxos",
+    "openstack_config",
+    "openvswitch_bridge",
+    "openvswitch_db",
+    "openvswitch_port",
+    "opsgenie",
+    "panos",
+    "pbm",
+    "pcs",
+    "pdbedit",
+    "pecl",
+    "ports",
+    "powerpath",
+    "probes",
+    "pyrax_queues",
+    "rbac",
+    "rbenv",
+    "rdp",
+    "restconf",
+    "rvm",
+    "serverdensity_device",
+    "slack",
+    "smartos",
+    "smtp",
+    "solrcloud",
+    "statuspage",
+    "supervisord",
+    "svn",
+    "telemetry_alert",
+    "testinfra",
+    "tomcat",
+    "trafficserver",
+    "tuned",
+    "vagrant",
+    "vbox_guest",
+    "victorops",
+    "webutil",
+    "wordpress",
+    "xml",
+    "xmpp",
+    "zenoss",
+    "zone",
+]
