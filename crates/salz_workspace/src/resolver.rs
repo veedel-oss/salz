@@ -1,0 +1,302 @@
+//! Which files to lint and which rules apply to each.
+
+use std::path::{Path, PathBuf};
+
+use ignore::gitignore::{Gitignore, GitignoreBuilder};
+use salz_linter::{Rule, all_rules};
+
+use crate::config::{ConfigError, Settings};
+
+/// Command-line options that adjust the configuration.
+#[derive(Debug, Clone, Default)]
+pub struct Overrides {
+    /// Replaces the configured `select` when given.
+    pub select: Option<Vec<String>>,
+    /// Added to the configured `ignore`.
+    pub ignore: Vec<String>,
+    /// Added to the configured `exclude`; relative to the working directory.
+    pub exclude: Vec<String>,
+}
+
+/// Settings plus overrides, ready to answer per-file questions.
+#[derive(Debug)]
+pub struct Resolver {
+    select: Vec<String>,
+    ignore: Vec<String>,
+    exclude: Vec<Gitignore>,
+    per_file_ignores: Vec<(Gitignore, Vec<String>)>,
+    verbosity: u8,
+}
+
+impl Resolver {
+    /// Combine `settings` and `overrides`. Fails if a selector names no rule
+    /// ID or tag, or a pattern is invalid.
+    pub fn new(settings: Settings, overrides: Overrides) -> Result<Self, ConfigError> {
+        let select = overrides.select.unwrap_or(settings.select);
+        let mut ignore = settings.ignore;
+        ignore.extend(overrides.ignore);
+        for name in select.iter().chain(&ignore).chain(
+            settings
+                .per_file_ignores
+                .iter()
+                .flat_map(|(_, names)| names),
+        ) {
+            if !all_rules().iter().any(|r| r.matches_selector(name)) {
+                return Err(ConfigError::UnknownSelector { name: name.clone() });
+            }
+        }
+
+        let root = absolute(&settings.root);
+        let cwd = absolute(Path::new("."));
+        let exclude = vec![
+            matcher(&root, &settings.exclude)?,
+            matcher(&cwd, &overrides.exclude)?,
+        ];
+        let per_file_ignores = settings
+            .per_file_ignores
+            .into_iter()
+            .map(|(pattern, names)| Ok((matcher(&root, &[pattern])?, names)))
+            .collect::<Result<_, ConfigError>>()?;
+        Ok(Resolver {
+            select,
+            ignore,
+            exclude,
+            per_file_ignores,
+            verbosity: settings.verbosity,
+        })
+    }
+
+    /// Whether `path` (relative to the working directory, or absolute) is excluded.
+    pub fn is_excluded(&self, path: &Path) -> bool {
+        let path = absolute(path);
+        self.exclude.iter().any(|g| is_match(g, &path))
+    }
+
+    /// The rules enabled for `path`.
+    pub fn rules_for(&self, path: &Path) -> Vec<&'static Rule> {
+        let path = absolute(path);
+        let file_ignores: Vec<&String> = self
+            .per_file_ignores
+            .iter()
+            .filter(|(g, _)| is_match(g, &path))
+            .flat_map(|(_, names)| names)
+            .collect();
+        all_rules()
+            .iter()
+            .filter(|r| self.select.is_empty() || self.select.iter().any(|s| r.matches_selector(s)))
+            .filter(|r| !self.ignore.iter().any(|s| r.matches_selector(s)))
+            .filter(|r| !file_ignores.iter().any(|s| r.matches_selector(s)))
+            .collect()
+    }
+
+    /// Configured verbosity.
+    pub fn verbosity(&self) -> u8 {
+        self.verbosity
+    }
+}
+
+fn absolute(path: &Path) -> PathBuf {
+    std::path::absolute(path).unwrap_or_else(|_| path.to_owned())
+}
+
+/// A gitignore matcher for `patterns`, relative to `root`.
+fn matcher(root: &Path, patterns: &[String]) -> Result<Gitignore, ConfigError> {
+    let mut builder = GitignoreBuilder::new(root);
+    for pattern in patterns {
+        builder
+            .add_line(None, pattern)
+            .map_err(|e| ConfigError::Parse {
+                path: root.to_owned(),
+                message: format!("invalid pattern `{pattern}`: {e}"),
+            })?;
+    }
+    builder.build().map_err(|e| ConfigError::Parse {
+        path: root.to_owned(),
+        message: e.to_string(),
+    })
+}
+
+/// Whether the absolute `path`, or a directory above it, matches. Paths
+/// outside the matcher's root never match.
+fn is_match(matcher: &Gitignore, path: &Path) -> bool {
+    match path.strip_prefix(matcher.path()) {
+        Ok(rel) => matcher.matched_path_or_any_parents(rel, false).is_ignore(),
+        Err(_) => false,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn settings() -> Settings {
+        Settings {
+            root: std::env::current_dir().unwrap(),
+            ..Settings::default()
+        }
+    }
+
+    fn ids(resolver: &Resolver, path: &str) -> Vec<&'static str> {
+        resolver
+            .rules_for(Path::new(path))
+            .iter()
+            .map(|r| r.id)
+            .collect()
+    }
+
+    fn strs(v: &[&str]) -> Vec<String> {
+        v.iter().map(|s| (*s).to_owned()).collect()
+    }
+
+    #[test]
+    fn default_enables_all_rules() {
+        let r = Resolver::new(settings(), Overrides::default()).unwrap();
+        assert_eq!(ids(&r, "a.sls").len(), salz_linter::all_rules().len());
+    }
+
+    #[test]
+    fn unknown_selector_is_error() {
+        for (s, o) in [
+            (
+                Settings {
+                    select: strs(&["formating"]),
+                    ..settings()
+                },
+                Overrides::default(),
+            ),
+            (
+                settings(),
+                Overrides {
+                    ignore: strs(&["999"]),
+                    ..Overrides::default()
+                },
+            ),
+            (
+                Settings {
+                    per_file_ignores: vec![("a/*".into(), strs(&["nope"]))],
+                    ..settings()
+                },
+                Overrides::default(),
+            ),
+        ] {
+            let err = Resolver::new(s, o).unwrap_err();
+            assert!(matches!(err, ConfigError::UnknownSelector { .. }), "{err}");
+        }
+    }
+
+    #[test]
+    fn select_by_tag_and_id() {
+        let s = Settings {
+            select: strs(&["deprecation", "201"]),
+            ..settings()
+        };
+        let r = Resolver::new(s, Overrides::default()).unwrap();
+        let got = ids(&r, "a.sls");
+        assert!(
+            got.contains(&"201") && got.contains(&"906") && !got.contains(&"206"),
+            "{got:?}"
+        );
+        assert_eq!(got.len(), 16);
+    }
+
+    #[test]
+    fn ignore_wins_over_select() {
+        let s = Settings {
+            select: strs(&["jinja"]),
+            ignore: strs(&["206"]),
+            ..settings()
+        };
+        let r = Resolver::new(s, Overrides::default()).unwrap();
+        assert_eq!(ids(&r, "a.sls"), ["202", "209", "211"]);
+    }
+
+    #[test]
+    fn cli_select_replaces_and_ignore_extends() {
+        let s = Settings {
+            select: strs(&["jinja"]),
+            ignore: strs(&["206"]),
+            ..settings()
+        };
+        let o = Overrides {
+            select: Some(strs(&["201", "206", "204"])),
+            ignore: strs(&["204"]),
+            ..Overrides::default()
+        };
+        let r = Resolver::new(s, o).unwrap();
+        assert_eq!(ids(&r, "a.sls"), ["201"]);
+    }
+
+    #[test]
+    fn per_file_ignores_use_gitignore_patterns_relative_to_root() {
+        let dir = tempfile::tempdir().unwrap();
+        let s = Settings {
+            root: dir.path().to_owned(),
+            per_file_ignores: vec![
+                ("legacy/*.sls".into(), strs(&["206"])),
+                ("vendor/".into(), strs(&["formatting"])),
+            ],
+            ..Settings::default()
+        };
+        let r = Resolver::new(s, Overrides::default()).unwrap();
+        let has = |p: &str, id: &str| r.rules_for(&dir.path().join(p)).iter().any(|x| x.id == id);
+        assert!(!has("legacy/a.sls", "206"));
+        assert!(has("legacy/a.sls", "201"));
+        assert!(has("legacy/sub/d.sls", "206"), "* does not cross /");
+        assert!(!has("vendor/x/b.sls", "201"));
+        assert!(has("vendor/x/b.sls", "906"));
+        assert!(
+            has("other/legacy/a.sls", "206"),
+            "pattern with a slash is anchored"
+        );
+    }
+
+    #[test]
+    fn exclude_patterns() {
+        let dir = tempfile::tempdir().unwrap();
+        let s = Settings {
+            root: dir.path().to_owned(),
+            exclude: strs(&["excluded/", "skipped.sls", "deep/**/*.jinja"]),
+            ..Settings::default()
+        };
+        let r = Resolver::new(s, Overrides::default()).unwrap();
+        let ex = |p: &str| r.is_excluded(&dir.path().join(p));
+        assert!(ex("excluded/a.sls"));
+        assert!(ex("excluded/sub/b.sls"));
+        assert!(ex("skipped.sls"));
+        assert!(ex("sub/skipped.sls"), "no slash: any depth");
+        assert!(ex("deep/a/b/c.jinja"));
+        assert!(!ex("kept.sls"));
+        assert!(!ex("excluded.sls"));
+    }
+
+    #[test]
+    fn paths_outside_root_are_not_matched() {
+        let dir = tempfile::tempdir().unwrap();
+        let s = Settings {
+            root: dir.path().join("sub"),
+            exclude: strs(&["*.sls"]),
+            ..Settings::default()
+        };
+        let r = Resolver::new(s, Overrides::default()).unwrap();
+        assert!(!r.is_excluded(&dir.path().join("a.sls")));
+        assert!(r.is_excluded(&dir.path().join("sub/a.sls")));
+    }
+
+    #[test]
+    fn cli_exclude_relative_to_working_directory() {
+        let o = Overrides {
+            exclude: strs(&["generated/"]),
+            ..Overrides::default()
+        };
+        let r = Resolver::new(
+            Settings {
+                root: PathBuf::from("/nonexistent-root"),
+                ..Settings::default()
+            },
+            o,
+        )
+        .unwrap();
+        assert!(r.is_excluded(Path::new("generated/a.sls")));
+        assert!(!r.is_excluded(Path::new("a.sls")));
+    }
+}

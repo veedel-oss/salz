@@ -10,16 +10,6 @@ use std::process::Command;
 use libtest_mimic::{Arguments, Failed, Trial};
 use serde_json::Value;
 
-/// `_features` cases that already run; the gate goes away once configuration
-/// support is complete.
-const ENABLED_FEATURES: &[&str] = &[
-    "comment_lines",
-    "noqa_bare",
-    "noqa_no_space_after_colon",
-    "noqa_rule_ids",
-    "upstream_noqa",
-];
-
 type Finding = (String, u64, String);
 
 fn fixtures_root() -> PathBuf {
@@ -132,13 +122,9 @@ fn main() {
             cases.sort();
             for case in cases {
                 let case_name = case.file_name().unwrap().to_str().unwrap().to_owned();
-                let enabled = ENABLED_FEATURES.contains(&case_name.as_str());
-                trials.push(
-                    Trial::test(format!("_features/{case_name}"), move || {
-                        run_case(&case, None)
-                    })
-                    .with_ignored_flag(!enabled),
-                );
+                trials.push(Trial::test(format!("_features/{case_name}"), move || {
+                    run_case(&case, None)
+                }));
             }
         } else {
             let enabled = implemented.contains(name.as_str());

@@ -1,5 +1,7 @@
 //! Configuration, file discovery and rule selection for salz.
 
 mod config;
+mod resolver;
 
-pub use config::{ConfigError, Settings, discover_config, load_config};
+pub use config::{ConfigError, SALT_LINT, SALZ_TOML, Settings, discover_config, load_config};
+pub use resolver::{Overrides, Resolver};
