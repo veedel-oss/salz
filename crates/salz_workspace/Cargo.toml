@@ -1,0 +1,9 @@
+[package]
+name = "salz_workspace"
+description = "Configuration, file discovery and rule selection for salz"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
