@@ -57,6 +57,11 @@ fn walk(dir: &Path) -> impl Iterator<Item = PathBuf> {
 
 /// Files matching `pattern`; `*` does not cross `/`, `**` does.
 fn glob(pattern: &str) -> Result<Vec<PathBuf>, globset::Error> {
+    // `walk` drops a leading `./`, so the pattern must not have one either.
+    let mut pattern = pattern;
+    while let Some(rest) = pattern.strip_prefix("./") {
+        pattern = rest;
+    }
     let matcher = GlobBuilder::new(pattern)
         .literal_separator(true)
         .build()?

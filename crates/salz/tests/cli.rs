@@ -146,6 +146,24 @@ fn glob_argument_is_expanded() {
 }
 
 #[test]
+fn glob_with_leading_dot_slash_is_expanded() {
+    let dir = tempfile::tempdir().unwrap();
+    write(dir.path(), "states/a/one.sls", BAD);
+    write(dir.path(), "states/two.sls", BAD);
+    let o = salz(
+        dir.path(),
+        &[
+            "check",
+            "--isolated",
+            "--output-format",
+            "json",
+            "./states/**/*.sls",
+        ],
+    );
+    assert_eq!(files_of(&o), ["states/a/one.sls", "states/two.sls"]);
+}
+
+#[test]
 fn missing_path_and_empty_glob_are_errors() {
     let dir = tempfile::tempdir().unwrap();
     write(dir.path(), "a.sls", BAD);
