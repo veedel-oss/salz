@@ -78,6 +78,44 @@ These IDs existed once and must not be reused for something else:
 | 218 | `TypoContentsRule`: '"content" looks like a typo. Did you mean "contents"?' | 2021-06-01 (`bbab6f2`) |
 | 801 | `CronStateHasIdentifierRule`: "It is recommended to use an identifier with cron.present" | before release 0.5.0 (`c1c28a9`) |
 
+## salz-only rules
+
+These rules have no salt-lint counterpart (their fixtures are reported as
+`salz-only` by `tools/upstream-check`). They run only when a Salt version is
+configured (`salt_version` in `salz.toml`, or `--salt-version`).
+
+| ID | Short description | Tags | Severity | Files | Engine | Detection logic | Since |
+|---|---|---|---|---|---|---|---|
+| 301 | State module not available in this Salt version | version | HIGH | sls | states | The state's module is not in the configured version's data, not provided by a declared extension, not a custom `_states` module, **and** salz knows it from another supported version or from `extensions.toml`. Unknown modules are not reported. | unreleased |
+| 302 | Unknown function of a state module | version | HIGH | sls | states | The module is a Salt core module of the configured version (not overridden by a declared extension or custom module) and the function is not in its list. Suggests the one function within edit distance 2 closer than all others. | unreleased |
+
+**states** engine: the file is rendered and parsed, then every state
+declaration is checked:
+
+- Rendering: shebang `#!jinja|yaml` (or none) renders Jinja, `#!yaml` parses
+  directly, any other renderer skips the file. Salt's tags `import_yaml`,
+  `import_json`, `import_text`, `load_yaml`, `load_json`, `load_text` and
+  `profile` are rewritten into plain Jinja (line count unchanged). `pillar`,
+  `grains` and `opts` are empty; `.get(key, default)` and
+  `salt['pillar.get'|'grains.get'|'config.get'|'config.option'|'defaults.get']`
+  return the default; other `salt[...]` calls return undefined; undefined
+  values chain (`grains.os.family` is undefined, not an error). Salt's Jinja
+  filters pass their input through, its tests are false, its globals are
+  undefined, except `load_yaml`, `load_json`, `yaml`, `json` and `odict`.
+  Templates load only from inside the project root (the configuration
+  file's directory); missing ones are empty. A render needing more than 10
+  million instructions or 64 levels of nesting is abandoned.
+- States: top-level keys other than `include`, `exclude` and `extend` are
+  state IDs (`extend` is searched one level down); inside an ID, every key
+  not starting with `__` is `module.function`, or `module` with the function
+  as the first plain string in its list.
+- Line: from the line declaring the state ID (`id:`, `'id':`, `"id":`; else
+  from the top), the first `module.function` line, else the short form's
+  `module:` line (for 302 its `- function` line), else the ID line, else
+  line 1. `# noqa` applies to that line; one finding per line and rule.
+- A file that cannot be rendered produces no 301/302 finding and no error;
+  `-v` prints the reason. The other rules are unaffected.
+
 ## Engine semantics
 
 These apply to all rules and are what the `_features` fixtures pin down.

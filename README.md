@@ -31,6 +31,7 @@ cat init.sls | salz check -     # standard input
 salz check --select jinja,204   # only these rules (IDs or tags)
 salz check --ignore 204         # skip rules
 salz check --output-format json
+salz check --salt-version 3008  # also check states against Salt 3008
 salz rule 206                   # documentation of one rule
 salz rule --all                 # all rules
 salz tag                        # tags and their rules
@@ -59,6 +60,7 @@ integrations keep working: `id`, `message`, `filename`, `linenumber`, `line`,
 | `--config <FILE>` | Use this `salz.toml` or `.salt-lint` instead of searching for one |
 | `--isolated` | Ignore all configuration files |
 | `--stdin-filename <PATH>` | File name for input read from stdin (file type, file-name rules, ignores) |
+| `--salt-version <VERSION>` | Check states against this Salt version (`3006`, `3008`); overrides `salt_version` |
 | `--output-format text\|json` | Output format (default `text`) |
 | `-v`, `-q`, `--no-color` | More output, no summary line, no colours (`NO_COLOR` is honoured too) |
 
@@ -96,6 +98,8 @@ exclude = ["vendor/", "legacy/**/*.sls"]  # files to skip
 select = ["formatting", "906"]            # rule IDs or tags; default: all rules
 ignore = ["204"]                          # rule IDs or tags to skip
 verbosity = 0
+salt_version = "3008"                     # enables the version rules 301, 302
+extensions = ["saltext-dockermod"]        # installed Salt extensions
 
 [per_file_ignores]
 "legacy/*.sls" = ["206", "jinja"]
@@ -120,6 +124,54 @@ An existing `.salt-lint` is read as is:
 Rule IDs and tags that salz does not know (for example the removed rules 215,
 218 and 801) produce a warning in a `.salt-lint` and match nothing. In
 `salz.toml` and on the command line they are an error.
+
+## Salt version checks
+
+With a Salt version set (`salt_version` in `salz.toml` or `--salt-version`),
+salz also checks which state modules and functions your states use:
+
+- **301** reports a state module the version does not have, and names the
+  Salt extension that provides it. Salt 3008 moved about 230 state modules
+  out of Salt core (Docker, MySQL, boto, Zabbix, …).
+- **302** reports an unknown function of a Salt core state module, such as
+  a typo (`file.manged`; salz suggests `managed`) or a function added or
+  removed in another version.
+
+```
+states/web.sls:2: 301 [HIGH] State module not available in this Salt version: docker_container is not part of Salt 3008; it is provided by saltext-dockermod (add it to "extensions" once installed)
+states/motd.sls:2: 302 [HIGH] Unknown function of a state module: file.manged is not a function of the file state module in Salt 3008; did you mean managed?
+```
+
+Supported versions are `3006` and `3008` (a patch release such as `3008.6`
+is accepted and treated as `3008`). The module lists are generated from
+Salt's source at `v3006.31` and `v3008.6` (see
+[`tools/salt-data`](tools/salt-data/README.md)).
+
+What counts as available:
+
+- the state modules of Salt core in that version;
+- the modules of the extensions listed under `extensions` in `salz.toml`
+  (package names as on PyPI; `saltext.dockermod` and `saltext-dockermod` are
+  the same);
+- your own modules in `_states/*.py` anywhere in the project (the
+  `__virtualname__`, or the file name), honouring `.gitignore` and `exclude`.
+
+Modules salz knows nothing about are not reported: they may come from
+another repository. Functions of extension and custom modules are not
+checked.
+
+To see the states, salz renders each SLS file's Jinja the way Salt would,
+without a master: `pillar` and `grains` are empty, `pillar.get(key, default)`
+returns the default, `salt['…']` calls return nothing, Salt's filters pass
+values through, and `import_yaml`, `load_yaml`, `{% from "map.jinja" import … %}`
+and `include` read files from the project (relative to the directory of the
+configuration file). Findings point at the line in the source that declares
+the state. As a result:
+
+- states inside loops over pillar or grains data are not seen (no finding,
+  never a wrong one);
+- files with another renderer (`#!py`, `#!pyobjects`, …) and files that do
+  not render are skipped by these two rules only; `-v` says why.
 
 ## pre-commit
 
