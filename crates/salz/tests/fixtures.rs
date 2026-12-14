@@ -12,7 +12,13 @@ use serde_json::Value;
 
 /// `_features` cases that already run; the gate goes away once configuration
 /// support is complete.
-const ENABLED_FEATURES: &[&str] = &[];
+const ENABLED_FEATURES: &[&str] = &[
+    "comment_lines",
+    "noqa_bare",
+    "noqa_no_space_after_colon",
+    "noqa_rule_ids",
+    "upstream_noqa",
+];
 
 type Finding = (String, u64, String);
 

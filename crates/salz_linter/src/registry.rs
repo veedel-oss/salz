@@ -5,11 +5,15 @@ use crate::rules;
 
 static RULES: &[Rule] = &[
     rules::whitespace::TRAILING_WHITESPACE,
+    rules::jinja::STATEMENT_SPACES,
     rules::whitespace::NO_TABS,
     rules::whitespace::LINE_TOO_LONG,
+    rules::jinja::VARIABLE_SPACES,
     rules::modes::MODE_QUOTATION,
     rules::modes::MODE_LEADING_ZERO,
+    rules::jinja::COMMENT_SPACES,
     rules::modes::OCTAL_VALUE,
+    rules::jinja::PILLAR_GRAINS_GET,
     rules::whitespace::IRREGULAR_SPACES,
     rules::typos::ONCHANGES_TYPO,
     rules::typos::REQUIRE_TYPO,
