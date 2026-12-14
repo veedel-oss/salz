@@ -1,0 +1,19 @@
+{
+  "description": "skip_list with a tag disables every rule carrying it (jinja: 202, 206, 209, 211).",
+  "findings": [
+    {
+      "file": "state.sls",
+      "line": 5,
+      "rule": "207"
+    },
+    {
+      "file": "state.sls",
+      "line": 5,
+      "rule": "208"
+    }
+  ],
+  "upstream_diverges": [],
+  "origin": {
+    "state.sls": "salz (own edge case)"
+  }
+}

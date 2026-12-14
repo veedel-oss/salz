@@ -1,0 +1,14 @@
+{
+  "description": "tags also accepts rule IDs; a quoted ID selects that rule.",
+  "findings": [
+    {
+      "file": "state.sls",
+      "line": 3,
+      "rule": "206"
+    }
+  ],
+  "upstream_diverges": [],
+  "origin": {
+    "state.sls": "salz (own edge case)"
+  }
+}

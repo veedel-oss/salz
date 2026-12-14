@@ -1,0 +1,6 @@
+rules:
+  '206':
+    ignore: |
+      legacy/*.sls
+  formatting:
+    ignore: vendor/**

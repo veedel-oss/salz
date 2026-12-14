@@ -1,0 +1,19 @@
+{
+  "description": "An unquoted numeric rule ID in tags selects that rule, like in skip_list.",
+  "findings": [
+    {
+      "file": "state.sls",
+      "line": 3,
+      "rule": "206"
+    }
+  ],
+  "upstream_diverges": [
+    {
+      "file": "state.sls",
+      "reason": "salt-lint compares the YAML integer 206 with the string rule ID '206', so nothing is selected and no rule runs; skip_list converts with str() and does not have this problem."
+    }
+  ],
+  "origin": {
+    "state.sls": "salz (own edge case)"
+  }
+}

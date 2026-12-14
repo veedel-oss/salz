@@ -1,0 +1,37 @@
+{
+  "description": "rules.<id|tag>.ignore takes gitwildmatch patterns; matching files skip that rule or every rule with that tag. '*' does not cross '/'.",
+  "findings": [
+    {
+      "file": "c.sls",
+      "line": 1,
+      "rule": "201"
+    },
+    {
+      "file": "c.sls",
+      "line": 1,
+      "rule": "206"
+    },
+    {
+      "file": "legacy/a.sls",
+      "line": 1,
+      "rule": "201"
+    },
+    {
+      "file": "legacy/sub/d.sls",
+      "line": 1,
+      "rule": "201"
+    },
+    {
+      "file": "legacy/sub/d.sls",
+      "line": 1,
+      "rule": "206"
+    }
+  ],
+  "upstream_diverges": [],
+  "origin": {
+    "c.sls": "salz (own edge case)",
+    "legacy/a.sls": "salz (own edge case)",
+    "legacy/sub/d.sls": "salz (own edge case)",
+    "vendor/b.sls": "salz (own edge case)"
+  }
+}

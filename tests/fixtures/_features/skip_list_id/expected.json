@@ -1,0 +1,14 @@
+{
+  "description": "skip_list with a rule ID disables that rule.",
+  "findings": [
+    {
+      "file": "state.sls",
+      "line": 3,
+      "rule": "201"
+    }
+  ],
+  "upstream_diverges": [],
+  "origin": {
+    "state.sls": "salz (own edge case)"
+  }
+}

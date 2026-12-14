@@ -1,0 +1,8 @@
+{
+  "description": "Lines whose first non-blank character is '#' are skipped by all line-based rules (upstream behaviour, see 'Open questions' in docs/rules.md).",
+  "findings": [],
+  "upstream_diverges": [],
+  "origin": {
+    "state.sls": "salz (own edge case)"
+  }
+}

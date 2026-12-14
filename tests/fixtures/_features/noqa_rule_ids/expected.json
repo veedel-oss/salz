@@ -1,0 +1,14 @@
+{
+  "description": "'# noqa: <id>' and '# noqa <id>' suppress the listed rules on that line only; several IDs are space-separated.",
+  "findings": [
+    {
+      "file": "state.sls",
+      "line": 6,
+      "rule": "206"
+    }
+  ],
+  "upstream_diverges": [],
+  "origin": {
+    "state.sls": "salz (own edge case)"
+  }
+}

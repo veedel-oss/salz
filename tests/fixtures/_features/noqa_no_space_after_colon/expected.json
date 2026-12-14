@@ -1,0 +1,13 @@
+{
+  "description": "'# noqa:<id>' without a space after the colon works like '# noqa: <id>'.",
+  "findings": [],
+  "upstream_diverges": [
+    {
+      "file": "state.sls",
+      "reason": "salt-lint splits the text after '# noqa' on whitespace, so the token is ':206' and matches no rule ID."
+    }
+  ],
+  "origin": {
+    "state.sls": "salz (own edge case)"
+  }
+}

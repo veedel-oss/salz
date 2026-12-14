@@ -1,0 +1,16 @@
+{
+  "description": "exclude_paths skips files and directories (path prefix of the path as given).",
+  "findings": [
+    {
+      "file": "kept.sls",
+      "line": 1,
+      "rule": "206"
+    }
+  ],
+  "upstream_diverges": [],
+  "origin": {
+    "excluded/a.sls": "salz (own edge case)",
+    "kept.sls": "salz (own edge case)",
+    "skipped.sls": "salz (own edge case)"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "description": "A bare '# noqa' suppresses every rule on that line.",
+  "findings": [],
+  "upstream_diverges": [
+    {
+      "file": "state.sls",
+      "reason": "salt-lint only supports '# noqa <ids>'; a bare '# noqa' suppresses nothing there. Per-line noqa is a salz requirement (project brief)."
+    }
+  ],
+  "origin": {
+    "state.sls": "salz (own edge case)"
+  }
+}

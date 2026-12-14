@@ -1,0 +1,14 @@
+{
+  "description": "tags selects only the rules carrying one of the tags.",
+  "findings": [
+    {
+      "file": "state.sls",
+      "line": 2,
+      "rule": "912"
+    }
+  ],
+  "upstream_diverges": [],
+  "origin": {
+    "state.sls": "salz (own edge case)"
+  }
+}

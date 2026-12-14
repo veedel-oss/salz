@@ -1,0 +1,19 @@
+{
+  "description": "A skip_list entry may hold several comma-separated IDs.",
+  "findings": [
+    {
+      "file": "state.sls",
+      "line": 1,
+      "rule": "202"
+    },
+    {
+      "file": "state.sls",
+      "line": 4,
+      "rule": "206"
+    }
+  ],
+  "upstream_diverges": [],
+  "origin": {
+    "state.sls": "salz (own edge case)"
+  }
+}
