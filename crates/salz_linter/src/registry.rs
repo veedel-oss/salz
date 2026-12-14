@@ -3,7 +3,17 @@
 use crate::rule::Rule;
 use crate::rules;
 
-static RULES: &[Rule] = &[rules::whitespace::TRAILING_WHITESPACE];
+static RULES: &[Rule] = &[
+    rules::whitespace::TRAILING_WHITESPACE,
+    rules::whitespace::NO_TABS,
+    rules::whitespace::LINE_TOO_LONG,
+    rules::modes::MODE_QUOTATION,
+    rules::modes::MODE_LEADING_ZERO,
+    rules::modes::OCTAL_VALUE,
+    rules::whitespace::IRREGULAR_SPACES,
+    rules::typos::ONCHANGES_TYPO,
+    rules::typos::REQUIRE_TYPO,
+];
 
 /// All rules, sorted by ID.
 pub fn all_rules() -> &'static [Rule] {

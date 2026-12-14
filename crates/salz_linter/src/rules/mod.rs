@@ -1,3 +1,5 @@
 //! Rule definitions, grouped by topic.
 
+pub(crate) mod modes;
+pub(crate) mod typos;
 pub(crate) mod whitespace;
