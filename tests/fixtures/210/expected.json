@@ -1,0 +1,37 @@
+{
+  "rule": "210",
+  "findings": [
+    {
+      "file": "fail/plain_key.sls",
+      "line": 2,
+      "rule": "210"
+    },
+    {
+      "file": "fail/upstream_bad_number_state.sls",
+      "line": 6,
+      "rule": "210"
+    },
+    {
+      "file": "fail/upstream_bad_number_state.sls",
+      "line": 7,
+      "rule": "210"
+    },
+    {
+      "file": "fail/upstream_bad_number_state.sls",
+      "line": 14,
+      "rule": "210"
+    },
+    {
+      "file": "fail/upstream_bad_number_state.sls",
+      "line": 15,
+      "rule": "210"
+    }
+  ],
+  "upstream_diverges": [],
+  "origin": {
+    "fail/plain_key.sls": "salz (own edge case)",
+    "fail/upstream_bad_number_state.sls": "salt-lint tests/unit/TestYamlHasOctalValueRule.py BAD_NUMBER_STATE",
+    "pass/not_octal.sls": "salz (own edge case)",
+    "pass/upstream_good_number_state.sls": "salt-lint tests/unit/TestYamlHasOctalValueRule.py GOOD_NUMBER_STATE"
+  }
+}

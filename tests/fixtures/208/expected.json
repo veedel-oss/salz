@@ -1,0 +1,33 @@
+{
+  "rule": "208",
+  "findings": [
+    {
+      "file": "fail/three_digits_double_quoted.sls",
+      "line": 3,
+      "rule": "208"
+    },
+    {
+      "file": "fail/upstream_bad_mode_leading_zero_line.sls",
+      "line": 7,
+      "rule": "208"
+    },
+    {
+      "file": "fail/upstream_bad_mode_leading_zero_line.sls",
+      "line": 8,
+      "rule": "208"
+    },
+    {
+      "file": "fail/upstream_bad_mode_leading_zero_line.sls",
+      "line": 9,
+      "rule": "208"
+    }
+  ],
+  "upstream_diverges": [],
+  "origin": {
+    "fail/three_digits_double_quoted.sls": "salz (own edge case)",
+    "fail/upstream_bad_mode_leading_zero_line.sls": "salt-lint tests/unit/TestFileModeLeadingZeroRule.py BAD_MODE_LEADING_ZERO_LINE",
+    "pass/four_digits_unquoted.sls": "salz (own edge case)",
+    "pass/upstream_good_mode_leading_zero_line.sls": "salt-lint tests/unit/TestFileModeLeadingZeroRule.py GOOD_MODE_LEADING_ZERO_LINE",
+    "pass/upstream_network_managed_mode.sls": "salt-lint tests/unit/TestFileModeLeadingZeroRule.py NETWORK_MANAGED_MODE"
+  }
+}

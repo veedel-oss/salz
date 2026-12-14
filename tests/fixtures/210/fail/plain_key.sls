@@ -1,0 +1,2 @@
+settings:
+  umask: 022

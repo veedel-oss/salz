@@ -1,0 +1,50 @@
+{
+  "rule": "207",
+  "findings": [
+    {
+      "file": "fail/three_digits_unquoted.sls",
+      "line": 3,
+      "rule": "207"
+    },
+    {
+      "file": "fail/upstream_bad_mode_quotation_line.sls",
+      "line": 7,
+      "rule": "207"
+    },
+    {
+      "file": "fail/upstream_bad_mode_quotation_line.sls",
+      "line": 8,
+      "rule": "207"
+    },
+    {
+      "file": "fail/upstream_bad_mode_quotation_line.sls",
+      "line": 9,
+      "rule": "207"
+    },
+    {
+      "file": "fail/upstream_mode_missing_quotation_line.sls",
+      "line": 7,
+      "rule": "207"
+    },
+    {
+      "file": "fail/upstream_mode_missing_quotation_line.sls",
+      "line": 8,
+      "rule": "207"
+    },
+    {
+      "file": "fail/upstream_mode_missing_quotation_line.sls",
+      "line": 9,
+      "rule": "207"
+    }
+  ],
+  "upstream_diverges": [],
+  "origin": {
+    "fail/three_digits_unquoted.sls": "salz (own edge case)",
+    "fail/upstream_bad_mode_quotation_line.sls": "salt-lint tests/unit/TestFileModeQuotationRule.py BAD_MODE_QUOTATION_LINE",
+    "fail/upstream_mode_missing_quotation_line.sls": "salt-lint tests/unit/TestFileModeQuotationRule.py MODE_MISSING_QUOTATION_LINE",
+    "pass/double_quoted.sls": "salz (own edge case)",
+    "pass/jinja_mode.sls": "salz (own edge case)",
+    "pass/upstream_good_mode_quotation_line.sls": "salt-lint tests/unit/TestFileModeQuotationRule.py GOOD_MODE_QUOTATION_LINE",
+    "pass/upstream_network_managed_mode.sls": "salt-lint tests/unit/TestFileModeQuotationRule.py NETWORK_MANAGED_MODE"
+  }
+}
