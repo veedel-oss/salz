@@ -3,9 +3,13 @@
 use std::path::{Path, PathBuf};
 
 use ignore::gitignore::{Gitignore, GitignoreBuilder};
-use salz_linter::{Rule, all_rules};
+use salz_linter::{RenderEnv, Rule, SaltVersion, VersionContext, all_rules};
+use salz_salt::extensions;
 
 use crate::config::{ConfigError, Settings};
+use crate::custom_states::discover_custom_modules;
+
+const VERSION_TAG: &str = "version";
 
 /// Command-line options that adjust the configuration.
 #[derive(Debug, Clone, Default)]
@@ -16,6 +20,8 @@ pub struct Overrides {
     pub ignore: Vec<String>,
     /// Added to the configured `exclude`; relative to the working directory.
     pub exclude: Vec<String>,
+    /// Replaces the configured `salt_version` when given.
+    pub salt_version: Option<String>,
 }
 
 /// Settings plus overrides, ready to answer per-file questions.
@@ -27,6 +33,7 @@ pub struct Resolver {
     per_file_ignores: Vec<(Gitignore, Vec<String>)>,
     verbosity: u8,
     warnings: Vec<String>,
+    version: Option<VersionContext>,
 }
 
 impl Resolver {
@@ -57,9 +64,37 @@ impl Resolver {
             return Err(ConfigError::UnknownSelector { name: name.clone() });
         }
 
+        let salt_version = overrides.salt_version.or(settings.salt_version);
+        let version = salt_version
+            .as_deref()
+            .map(str::parse::<SaltVersion>)
+            .transpose()
+            .map_err(ConfigError::UnsupportedSaltVersion)?;
+
         let select = overrides.select.unwrap_or(settings.select);
         let mut ignore = settings.ignore;
         ignore.extend(overrides.ignore);
+
+        let version_rules = || all_rules().iter().filter(|r| r.tags.contains(&VERSION_TAG));
+        let named_in_select = select
+            .iter()
+            .any(|s| version_rules().any(|r| r.matches_selector(s)));
+        let version_rules_on = version_rules().any(|r| {
+            (select.is_empty() || select.iter().any(|s| r.matches_selector(s)))
+                && !ignore.iter().any(|s| r.matches_selector(s))
+        });
+        if version.is_none() && named_in_select {
+            warnings.push(
+                "rules 301 and 302 need a Salt version (salt_version or --salt-version)".into(),
+            );
+        }
+        for name in &settings.extensions {
+            if extensions().modules_of(name).is_none() {
+                warnings.push(format!(
+                    r#"unknown Salt extension "{name}"; it provides no modules"#
+                ));
+            }
+        }
 
         let root = absolute(&settings.root);
         let cwd = absolute(Path::new("."));
@@ -72,6 +107,18 @@ impl Resolver {
             .into_iter()
             .map(|(pattern, names)| Ok((matcher(&root, &[pattern])?, names)))
             .collect::<Result<_, ConfigError>>()?;
+        let version = match version {
+            Some(version) if version_rules_on => {
+                let excluded = |p: &Path| exclude.iter().any(|g| is_match(g, &absolute(p)));
+                Some(VersionContext::new(
+                    version,
+                    settings.extensions,
+                    discover_custom_modules(&root, excluded),
+                    RenderEnv::new(root.clone(), version),
+                ))
+            }
+            _ => None,
+        };
         Ok(Resolver {
             select,
             ignore,
@@ -79,6 +126,7 @@ impl Resolver {
             per_file_ignores,
             verbosity: settings.verbosity,
             warnings,
+            version,
         })
     }
 
@@ -108,6 +156,12 @@ impl Resolver {
     /// Configured verbosity.
     pub fn verbosity(&self) -> u8 {
         self.verbosity
+    }
+
+    /// What the version rules need, when a Salt version is set and 301 or
+    /// 302 is enabled.
+    pub fn version_context(&self) -> Option<&VersionContext> {
+        self.version.as_ref()
     }
 
     /// Problems worth telling the user about that do not stop the run.
@@ -148,6 +202,8 @@ fn is_match(matcher: &Gitignore, path: &Path) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use salz_linter::SaltVersion;
+
     use super::*;
 
     fn settings() -> Settings {
@@ -167,6 +223,139 @@ mod tests {
 
     fn strs(v: &[&str]) -> Vec<String> {
         v.iter().map(|s| (*s).to_owned()).collect()
+    }
+
+    fn with_version(version: &str) -> Settings {
+        Settings {
+            salt_version: Some(version.into()),
+            ..settings()
+        }
+    }
+
+    #[test]
+    fn cli_salt_version_overrides_config() {
+        let r = Resolver::new(
+            with_version("3006"),
+            Overrides {
+                salt_version: Some("3008".into()),
+                ..Overrides::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(r.version_context().unwrap().version, SaltVersion::V3008);
+        let r = Resolver::new(with_version("3006.31"), Overrides::default()).unwrap();
+        assert_eq!(r.version_context().unwrap().version, SaltVersion::V3006);
+        let r = Resolver::new(settings(), Overrides::default()).unwrap();
+        assert!(r.version_context().is_none());
+    }
+
+    #[test]
+    fn unsupported_salt_version_is_error() {
+        let err = Resolver::new(with_version("3007"), Overrides::default()).unwrap_err();
+        assert!(matches!(err, ConfigError::UnsupportedSaltVersion(_)));
+        assert_eq!(
+            err.to_string(),
+            r#"unsupported Salt version "3007" (supported: 3006, 3008)"#
+        );
+        let err = Resolver::new(
+            settings(),
+            Overrides {
+                salt_version: Some("2019.2".into()),
+                ..Overrides::default()
+            },
+        )
+        .unwrap_err();
+        assert!(matches!(err, ConfigError::UnsupportedSaltVersion(_)));
+    }
+
+    #[test]
+    fn unknown_extension_warns() {
+        let s = Settings {
+            extensions: strs(&["saltext.dockermod", "saltext-foo"]),
+            ..with_version("3008")
+        };
+        let r = Resolver::new(s, Overrides::default()).unwrap();
+        assert_eq!(
+            r.warnings(),
+            [r#"unknown Salt extension "saltext-foo"; it provides no modules"#]
+        );
+        assert_eq!(
+            r.version_context().unwrap().extensions,
+            ["saltext.dockermod", "saltext-foo"]
+        );
+    }
+
+    #[test]
+    fn version_rules_selected_without_version_warns() {
+        for select in [&["301"][..], &["version"], &["302", "201"]] {
+            let r = Resolver::new(
+                settings(),
+                Overrides {
+                    select: Some(strs(select)),
+                    ..Overrides::default()
+                },
+            )
+            .unwrap();
+            assert_eq!(
+                r.warnings(),
+                ["rules 301 and 302 need a Salt version (salt_version or --salt-version)"],
+                "{select:?}"
+            );
+        }
+        let r = Resolver::new(settings(), Overrides::default()).unwrap();
+        assert!(r.warnings().is_empty());
+    }
+
+    #[test]
+    fn no_context_when_version_rules_deselected() {
+        let s = Settings {
+            ignore: strs(&["version"]),
+            ..with_version("3008")
+        };
+        assert!(
+            Resolver::new(s, Overrides::default())
+                .unwrap()
+                .version_context()
+                .is_none()
+        );
+        let o = Overrides {
+            select: Some(strs(&["201"])),
+            ..Overrides::default()
+        };
+        assert!(
+            Resolver::new(with_version("3008"), o)
+                .unwrap()
+                .version_context()
+                .is_none()
+        );
+        let o = Overrides {
+            select: Some(strs(&["302"])),
+            ..Overrides::default()
+        };
+        assert!(
+            Resolver::new(with_version("3008"), o)
+                .unwrap()
+                .version_context()
+                .is_some()
+        );
+    }
+
+    #[test]
+    fn custom_states_found_from_root() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(dir.path().join("_states")).unwrap();
+        std::fs::write(
+            dir.path().join("_states/mymod.py"),
+            "def present(name):\n    pass\n",
+        )
+        .unwrap();
+        let s = Settings {
+            root: dir.path().to_owned(),
+            ..with_version("3008")
+        };
+        let r = Resolver::new(s, Overrides::default()).unwrap();
+        let ctx = r.version_context().unwrap();
+        assert_eq!(ctx.custom_modules.iter().collect::<Vec<_>>(), ["mymod"]);
     }
 
     #[test]

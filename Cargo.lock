@@ -550,7 +550,9 @@ version = "0.1.0"
 dependencies = [
  "globset",
  "ignore",
+ "regex",
  "salz_linter",
+ "salz_salt",
  "serde",
  "serde-saphyr",
  "serde_json",

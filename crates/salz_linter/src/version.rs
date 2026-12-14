@@ -1,6 +1,7 @@
 //! What the version rules need to know about the user's Salt setup.
 
 use std::collections::BTreeSet;
+use std::fmt;
 
 use salz_salt::{RenderEnv, SaltVersion, extensions};
 
@@ -46,6 +47,15 @@ impl VersionContext {
     }
 }
 
+impl fmt::Debug for VersionContext {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("VersionContext")
+            .field("version", &self.version)
+            .field("extensions", &self.extensions)
+            .field("custom_modules", &self.custom_modules)
+            .finish_non_exhaustive()
+    }
+}
 /// Options for [`crate::lint_with`].
 #[derive(Default, Clone, Copy)]
 pub struct LintOptions<'a> {

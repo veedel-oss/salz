@@ -8,8 +8,10 @@ repository.workspace = true
 
 [dependencies]
 salz_linter.workspace = true
+salz_salt.workspace = true
 globset.workspace = true
 ignore.workspace = true
+regex.workspace = true
 serde.workspace = true
 serde-saphyr.workspace = true
 serde_json.workspace = true

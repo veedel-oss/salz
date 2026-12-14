@@ -4,6 +4,7 @@ use std::collections::BTreeMap;
 use std::fmt;
 use std::path::{Path, PathBuf};
 
+use salz_salt::UnsupportedVersion;
 use serde::Deserialize;
 use serde_json::Value;
 
@@ -30,6 +31,11 @@ pub struct Settings {
     /// `.salt-lint`, which salt-lint never validated; old files often name
     /// removed rules).
     pub lenient_selectors: bool,
+    /// Salt version for the version rules (`"3008"`, `"3008.6"`), validated
+    /// when the settings are resolved; `None` disables those rules.
+    pub salt_version: Option<String>,
+    /// Installed Salt extensions, as written by the user.
+    pub extensions: Vec<String>,
 }
 
 impl Default for Settings {
@@ -42,6 +48,8 @@ impl Default for Settings {
             per_file_ignores: Vec::new(),
             verbosity: 0,
             lenient_selectors: false,
+            salt_version: None,
+            extensions: Vec::new(),
         }
     }
 }
@@ -65,6 +73,7 @@ pub enum ConfigError {
     UnknownSelector {
         name: String,
     },
+    UnsupportedSaltVersion(UnsupportedVersion),
 }
 
 impl fmt::Display for ConfigError {
@@ -81,6 +90,7 @@ impl fmt::Display for ConfigError {
                     "unknown rule or tag `{name}` (see `salz rule --all` and `salz tag`)"
                 )
             }
+            ConfigError::UnsupportedSaltVersion(err) => write!(f, "{err}"),
         }
     }
 }
@@ -122,6 +132,16 @@ struct SalzToml {
     exclude: Vec<String>,
     per_file_ignores: BTreeMap<String, Vec<String>>,
     verbosity: u8,
+    salt_version: Option<VersionValue>,
+    extensions: Vec<String>,
+}
+
+/// `salt_version = "3008"` or `salt_version = 3008`.
+#[derive(Debug, Deserialize)]
+#[serde(untagged)]
+enum VersionValue {
+    Text(String),
+    Number(u64),
 }
 
 fn parse_salz_toml(path: &Path, text: &str, root: PathBuf) -> Result<Settings, ConfigError> {
@@ -137,6 +157,11 @@ fn parse_salz_toml(path: &Path, text: &str, root: PathBuf) -> Result<Settings, C
         per_file_ignores: t.per_file_ignores.into_iter().collect(),
         verbosity: t.verbosity,
         lenient_selectors: false,
+        salt_version: t.salt_version.map(|v| match v {
+            VersionValue::Text(s) => s,
+            VersionValue::Number(n) => n.to_string(),
+        }),
+        extensions: t.extensions,
     })
 }
 
@@ -280,6 +305,41 @@ mod tests {
         fs::create_dir_all(path.parent().unwrap()).unwrap();
         fs::write(&path, content).unwrap();
         path
+    }
+
+    #[test]
+    fn salz_toml_salt_version_string_and_int() {
+        let dir = tempfile::tempdir().unwrap();
+        for (text, expected) in [
+            ("salt_version = \"3008\"\n", "3008"),
+            ("salt_version = 3006\n", "3006"),
+            ("salt_version = \"3008.6\"\n", "3008.6"),
+        ] {
+            let path = write(dir.path(), SALZ_TOML, text);
+            let (s, _) = load_config(&path).unwrap();
+            assert_eq!(s.salt_version.as_deref(), Some(expected), "{text}");
+        }
+        let path = write(
+            dir.path(),
+            SALZ_TOML,
+            "extensions = [\"saltext.dockermod\", \"saltext-vault\"]\n",
+        );
+        let (s, _) = load_config(&path).unwrap();
+        assert_eq!(s.extensions, ["saltext.dockermod", "saltext-vault"]);
+        assert_eq!(s.salt_version, None);
+    }
+
+    #[test]
+    fn salt_lint_has_no_salt_version() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = write(dir.path(), SALT_LINT, "salt_version: 3008\n");
+        let (s, warnings) = load_config(&path).unwrap();
+        assert_eq!(s.salt_version, None);
+        assert_eq!(warnings.len(), 1);
+        assert!(
+            warnings[0].contains("unknown key `salt_version`"),
+            "{warnings:?}"
+        );
     }
 
     #[test]

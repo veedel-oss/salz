@@ -161,6 +161,7 @@ fn check(args: &CheckArgs) -> u8 {
         select: args.select.clone(),
         ignore: args.ignore.clone(),
         exclude: args.exclude.clone(),
+        salt_version: None,
     };
     let resolver = match load_settings(args).and_then(|s| Resolver::new(s, overrides)) {
         Ok(r) => {
