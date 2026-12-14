@@ -29,7 +29,7 @@ to the linter, whatever its extension.
 | 208 | File modes should always contain a leading zero | formatting | LOW | sls | line | `^\s+- (?:dir_\|file_)?mode: ['"]?([0-9]{3})(?:['"\s]\|$)`: exactly three digits, quoted or not. | v0.0.3 |
 | 209 | Jinja comment should have spaces before and after: `{# comment #}` | formatting, jinja | LOW | sls, jinja | line+raw | `{#[^ \-\+]\|{#[\-\+][^ ]\|[^ \-\+]#}\|[^ ][\-\+]#}` | v0.0.5 |
 | 210 | Numbers that start with '0' should always be encapsulated in quotation marks | formatting | HIGH | sls | line | Match `^[^:]+:\s{0,}0[0-9]{1,}\s{0,}((?={#)\|(?=#)\|(?=$))`; drop the match if the matched text contains `[ T]\d\d:\d\d(?:[: ]\|$)` (time values, since 2024-01, not in 0.9.2). | v0.0.6 |
-| 211 | pillar.get or grains.get should be formatted differently | formatting, jinja | HIGH | sls, jinja | line+raw | `{{( \|\-\|\+)?.(pillar\|grains).get\[.+}}` (note the unescaped `.`). Long description: use `salt['pillar.get']('item')`, `grains['item1']` or `pillar.get('item')`. | v0.0.10 |
+| 211 | pillar.get or grains.get should be formatted differently | formatting, jinja | HIGH | sls, jinja | line+raw | `{{( \|\-\|\+)?.(pillar\|grains).get\[.+}}` (note the unescaped `.`). | v0.0.10 |
 | 212 | Most files should not contain irregular spaces | formatting | LOW | all | line | Line contains any of U+000B, U+000C, U+00A0, U+0085, U+1680, U+180E, U+FEFF, U+2000–U+200B, U+2028, U+2029, U+202F, U+205F, U+3000. | v0.1.0 |
 | 213 | SaltStack recommends using cmd.run together with onchanges, rather than cmd.wait | formatting | LOW | sls | line | `^\s{2}cmd\.wait:(\s+)?$` | v0.5.0 |
 | 214 | SLS file with a period in the name (besides the suffix period) can not be referenced | formatting | HIGH | sls | path | `len(basename(path).split('.')) > 2`. Reported on line 1. | v0.5.0 |
@@ -51,6 +51,18 @@ to the linter, whatever its extension.
 | 913 | State 'docker.stopped' is deprecated since SaltStack version '2017.7.0' | deprecation | HIGH | sls | line | `^\s{2}docker\.stopped(?=:\|$)` | v0.5.0 |
 | 914 | State 'docker.volume_absent' is deprecated since SaltStack version '2017.7.0' | deprecation | HIGH | sls | line | `^\s{2}docker\.volume_absent(?=:\|$)` | v0.5.0 |
 | 915 | State 'docker.volume_present' is deprecated since SaltStack version '2017.7.0' | deprecation | HIGH | sls | line | `^\s{2}docker\.volume_present(?=:\|$)` | v0.5.0 |
+
+**Long descriptions.** Each rule also has a `description`, which `-L` and `-v` output
+print after the short one. It equals the short description, except for:
+
+| ID | Description |
+|---|---|
+| 201 | There should not be any trailing whitespace |
+| 203 | Tabs can cause unexpected display issues, use spaces |
+| 204 | Long lines make code harder to read and code review more difficult |
+| 205 | Salt State files should have the ".sls" extension |
+| 211 | pillar.get and grains.get should always be formatted like salt['pillar.get']('item'), grains['item1'] or  pillar.get('item') |
+| 212 | Irregular spaces can cause unexpected display issues, use spaces |
 
 Severity levels used: INFO, VERY_LOW, LOW, MEDIUM, HIGH. Regexes are Python
 `re` syntax and use `search` (unanchored unless the pattern starts with `^`).
@@ -169,26 +181,26 @@ of the declared divergences listed below.
 | `210` | 4 | 4 | 0 | 0 | 0 |
 | `211` | 5 | 3 | 2 | 0 | 0 |
 | `212` | 27 | 27 | 0 | 0 | 0 |
-| `213` | 5 | 3 | 2 | 0 | 0 |
+| `213` | 6 | 4 | 2 | 0 | 0 |
 | `214` | 8 | 8 | 0 | 0 | 0 |
 | `216` | 3 | 3 | 0 | 0 | 0 |
 | `217` | 3 | 3 | 0 | 0 | 0 |
 | `219` | 4 | 4 | 0 | 0 | 0 |
 | `901` | 3 | 1 | 2 | 0 | 0 |
-| `902` | 4 | 3 | 1 | 0 | 0 |
-| `903` | 4 | 3 | 1 | 0 | 0 |
-| `904` | 4 | 3 | 1 | 0 | 0 |
-| `905` | 4 | 3 | 1 | 0 | 0 |
-| `906` | 6 | 5 | 1 | 0 | 0 |
-| `907` | 4 | 3 | 1 | 0 | 0 |
-| `908` | 4 | 3 | 1 | 0 | 0 |
-| `909` | 4 | 3 | 1 | 0 | 0 |
-| `910` | 4 | 3 | 1 | 0 | 0 |
-| `911` | 4 | 3 | 1 | 0 | 0 |
-| `912` | 4 | 3 | 1 | 0 | 0 |
-| `913` | 4 | 3 | 1 | 0 | 0 |
-| `914` | 4 | 3 | 1 | 0 | 0 |
-| `915` | 4 | 3 | 1 | 0 | 0 |
+| `902` | 5 | 4 | 1 | 0 | 0 |
+| `903` | 5 | 4 | 1 | 0 | 0 |
+| `904` | 5 | 4 | 1 | 0 | 0 |
+| `905` | 5 | 4 | 1 | 0 | 0 |
+| `906` | 7 | 6 | 1 | 0 | 0 |
+| `907` | 5 | 4 | 1 | 0 | 0 |
+| `908` | 5 | 4 | 1 | 0 | 0 |
+| `909` | 5 | 4 | 1 | 0 | 0 |
+| `910` | 5 | 4 | 1 | 0 | 0 |
+| `911` | 5 | 4 | 1 | 0 | 0 |
+| `912` | 5 | 4 | 1 | 0 | 0 |
+| `913` | 5 | 4 | 1 | 0 | 0 |
+| `914` | 5 | 4 | 1 | 0 | 0 |
+| `915` | 5 | 4 | 1 | 0 | 0 |
 | `_features/comment_lines` | 1 | 1 | 0 | 0 | 0 |
 | `_features/exclude_paths` | 3 | 3 | 0 | 0 | 0 |
 | `_features/noqa_bare` | 1 | 0 | 1 | 0 | 0 |
@@ -201,6 +213,8 @@ of the declared divergences listed below.
 | `_features/tags_numeric_id` | 1 | 0 | 1 | 0 | 0 |
 | `_features/tags_select_id` | 1 | 1 | 0 | 0 | 0 |
 | `_features/tags_select_tag` | 1 | 1 | 0 | 0 | 0 |
+| `_features/upstream_config` | 7 | 6 | 1 | 0 | 0 |
+| `_features/upstream_noqa` | 2 | 2 | 0 | 0 | 0 |
 
 ### Discrepancies (declared divergences)
 
@@ -210,7 +224,7 @@ Every entry below was confirmed by running salt-lint.
 | Where | salt-lint | Fixture expects | Why salt-lint does it |
 |---|---|---|---|
 | `202/fail/between_raw_blocks.sls`, `206/fail/between_raw_blocks.sls` | no finding | finding on the line between two raw blocks | The raw-block regex is greedy (`.*` with DOTALL), so it blanks everything from the first `{% raw %}` to the *last* `{% endraw %}`. |
-| `205/pass/macros.jinja`, `template.j2`, `template.jinja2` | 205 on line 1 | nothing | 205 runs on every file type, so Jinja templates get told to use `.sls`. |
+| `205/pass/macros.jinja`, `template.j2`, `template.jinja2`, `_features/upstream_config/test.jinja` | 205 on line 1 | nothing | 205 runs on every file type, so Jinja templates get told to use `.sls`. |
 | `211/fail/no_space.sls` | no finding | finding | `{{( \|\-\|\+)?.(pillar…` needs exactly one arbitrary character before `pillar`; `{{pillar.get[` has none. |
 | `211/fail/in_statement.sls` | no finding | finding | The regex only looks inside `{{ … }}`; `{% set x = pillar.get['x'] %}` has the same mistake. |
 | `213/fail/four_space_indent.sls`, `901/fail/four_space_indent.sls`, `902`–`915/fail/four_space_indent.sls` | no finding | finding | The state function must be indented by exactly two spaces (`^\s{2}`); four-space style states are never matched. |

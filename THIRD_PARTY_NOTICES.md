@@ -1,9 +1,13 @@
 # Third-party notices
 
-salz is an independent reimplementation. It contains no code from salt-lint,
-but some test fixtures under `tests/fixtures/` are derived from salt-lint's
-unit tests (`tests/unit/*.py`). Each derived fixture file is listed in the
-`origin` field of the `expected.json` next to it.
+salz is an independent reimplementation of salt-lint in Rust. Parts of salz
+are derived from salt-lint:
+
+- rule IDs, rule descriptions and messages, and detection patterns
+  (documented in `docs/rules.md`);
+- test fixtures under `tests/fixtures/` copied from salt-lint's unit tests
+  (`tests/unit/*.py`). Each such file is listed in the `origin` field of the
+  `expected.json` next to it.
 
 - Project: salt-lint — https://github.com/warpnet/salt-lint
 - Version used: `main` at commit `172f9121d82ff8452f7852877ccf34b33b50db8e` (2026-05-06)
