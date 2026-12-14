@@ -2,11 +2,12 @@ mod docs;
 mod output;
 
 use std::io::{self, IsTerminal, Read};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use rayon::prelude::*;
+use salz_linter::{Finding, LintOptions, Rule};
 use salz_workspace::{
     ConfigError, Overrides, Resolver, Settings, collect_files, discover_config, load_config,
 };
@@ -50,6 +51,10 @@ struct CheckArgs {
     /// Ignore all configuration files.
     #[arg(long)]
     isolated: bool,
+    /// Salt version for the version rules 301 and 302 (3006 or 3008); overrides `salt_version`.
+    #[arg(long, value_name = "VERSION")]
+    salt_version: Option<String>,
+
     /// File name to use for input read from stdin (file type, rules 205/214, ignores).
     #[arg(long)]
     stdin_filename: Option<PathBuf>,
@@ -161,7 +166,7 @@ fn check(args: &CheckArgs) -> u8 {
         select: args.select.clone(),
         ignore: args.ignore.clone(),
         exclude: args.exclude.clone(),
-        salt_version: None,
+        salt_version: args.salt_version.clone(),
     };
     let resolver = match load_settings(args).and_then(|s| Resolver::new(s, overrides)) {
         Ok(r) => {
@@ -208,7 +213,7 @@ fn check(args: &CheckArgs) -> u8 {
             }
             let rules = resolver.rules_for(path);
             std::fs::read_to_string(path)
-                .map(|text| (path, salz_linter::lint(path, &text, &rules)))
+                .map(|text| (path, lint(path, &text, &rules, &resolver, verbosity)))
                 .map_err(|err| format!("{}: {err}", path.display()))
         })
         .collect();
@@ -254,6 +259,25 @@ fn check(args: &CheckArgs) -> u8 {
     }
 }
 
+/// Lint one file's text; with `-v`, say why a file could not be rendered for
+/// the version rules.
+fn lint(
+    path: &Path,
+    text: &str,
+    rules: &[&'static Rule],
+    resolver: &Resolver,
+    verbosity: u8,
+) -> Vec<Finding> {
+    let opts = LintOptions {
+        version: resolver.version_context(),
+    };
+    let (findings, render_error) = salz_linter::lint_with(path, text, rules, &opts);
+    if let (Some(err), true) = (render_error, verbosity > 0) {
+        eprintln!("{}: not rendered: {err}", path.display());
+    }
+    findings
+}
+
 /// Lint standard input. Without `--stdin-filename` it is treated as an SLS
 /// file and reported as `-`.
 fn lint_stdin(args: &CheckArgs, resolver: &Resolver) -> io::Result<Vec<Reported>> {
@@ -267,7 +291,8 @@ fn lint_stdin(args: &CheckArgs, resolver: &Resolver) -> io::Result<Vec<Reported>
         return Ok(Vec::new());
     }
     let rules = resolver.rules_for(&lint_path);
-    Ok(salz_linter::lint(&lint_path, &text, &rules)
+    let verbosity = args.verbose + resolver.verbosity();
+    Ok(lint(&lint_path, &text, &rules, resolver, verbosity)
         .into_iter()
         .map(|finding| Reported {
             path: shown.clone(),

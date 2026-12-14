@@ -1,0 +1,15 @@
+{
+  "description": "A declared extension (named as on PyPI, saltext.dockermod) makes its modules available; other removed modules are still reported.",
+  "findings": [
+    {
+      "file": "web.sls",
+      "line": 6,
+      "rule": "301"
+    }
+  ],
+  "upstream_diverges": [],
+  "origin": {
+    "salz.toml": "salz (own edge case)",
+    "web.sls": "salz (own edge case)"
+  }
+}

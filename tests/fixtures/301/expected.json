@@ -1,0 +1,68 @@
+{
+  "rule": "301",
+  "salt_version": "3008",
+  "findings": [
+    {
+      "file": "fail/extend.sls",
+      "line": 6,
+      "rule": "301"
+    },
+    {
+      "file": "fail/import_yaml.sls",
+      "line": 3,
+      "rule": "301"
+    },
+    {
+      "file": "fail/load_yaml.sls",
+      "line": 7,
+      "rule": "301"
+    },
+    {
+      "file": "fail/loop.sls",
+      "line": 3,
+      "rule": "301"
+    },
+    {
+      "file": "fail/map_import.sls",
+      "line": 4,
+      "rule": "301"
+    },
+    {
+      "file": "fail/missing_import.sls",
+      "line": 3,
+      "rule": "301"
+    },
+    {
+      "file": "fail/moved_module.sls",
+      "line": 2,
+      "rule": "301"
+    },
+    {
+      "file": "fail/removed_module.sls",
+      "line": 2,
+      "rule": "301"
+    },
+    {
+      "file": "fail/short_form.sls",
+      "line": 2,
+      "rule": "301"
+    }
+  ],
+  "upstream_diverges": [],
+  "origin": {
+    "fail/defaults.yaml": "salz (own edge case)",
+    "fail/extend.sls": "salz (own edge case)",
+    "fail/import_yaml.sls": "salz (own edge case)",
+    "fail/load_yaml.sls": "salz (own edge case)",
+    "fail/loop.sls": "salz (own edge case)",
+    "fail/map.jinja": "salz (own edge case)",
+    "fail/map_import.sls": "salz (own edge case)",
+    "fail/missing_import.sls": "salz (own edge case)",
+    "fail/moved_module.sls": "salz (own edge case)",
+    "fail/removed_module.sls": "salz (own edge case)",
+    "fail/short_form.sls": "salz (own edge case)",
+    "pass/core_modules.sls": "salz (own edge case)",
+    "pass/noqa.sls": "salz (own edge case)",
+    "pass/unknown_module.sls": "salz (own edge case)"
+  }
+}

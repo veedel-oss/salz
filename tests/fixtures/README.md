@@ -21,13 +21,17 @@ tests/fixtures/
 ## Running a case
 
 - Working directory: the case directory. Every file in it (recursively)
-  except `expected.json` and `.salt-lint` is linted, passed by its relative
+  except `expected.json`, `.salt-lint` and `salz.toml` is linted, passed by its relative
   path (e.g. `fail/a.b.sls`). File names are part of the input (rules 205,
   214 look at them), and the file type comes from the extension
   (`.sls`; `.jinja`, `.jinja2`, `.j2`).
 - Rule directories (`"rule"` is set): only that rule is enabled, no config.
 - `_features` cases (`"rule"` is absent): all rules are enabled and the
-  case's `.salt-lint`, if present, applies.
+  case's configuration applies: `salz.toml` if present, else `.salt-lint`
+  if present.
+- `"salt_version"` set: the version rules (301, 302) check against that Salt
+  version (`--salt-version`). Templates a case imports (`map.jinja`,
+  `defaults.yaml`) are looked up relative to the case directory.
 - Findings are compared as a set of `(file, line, rule)`; order does not
   matter. A file with no entry in `findings` must produce no findings.
 - Bytes are exact (`.gitattributes` disables line-ending conversion): CRLF
@@ -51,3 +55,4 @@ tests/fixtures/
 | `upstream_diverges` | Files where salt-lint's result differs from `findings`, with the reason. Only used by `tools/upstream-check`; salz must always match `findings`. |
 | `origin` | Where each file comes from: a salt-lint unit test (module and constant, copied byte-exact, so the leading empty line is kept) or `salz (own edge case)`. See `THIRD_PARTY_NOTICES.md`. |
 | `description` | Optional, `_features` only: what the case demonstrates. |
+| `salt_version` | Optional: Salt version for the version rules (`"3006"`, `"3008"`). Cases with it, or with a `salz.toml`, are salz-only: `tools/upstream-check` skips them. |

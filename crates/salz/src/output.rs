@@ -22,6 +22,14 @@ const RED: &str = "\x1b[31m";
 const DIM: &str = "\x1b[2m";
 const RESET: &str = "\x1b[0m";
 
+/// The rule's short description, followed by the finding's detail if any.
+fn message(finding: &Finding) -> String {
+    match &finding.detail {
+        Some(detail) => format!("{}: {detail}", finding.rule.short),
+        None => finding.rule.short.to_owned(),
+    }
+}
+
 /// `path:line: ID [SEVERITY] message` per finding, then a summary line.
 pub fn write_text(out: &mut impl Write, reported: &[Reported], style: Style) -> io::Result<()> {
     let paint = |code: &'static str| if style.color { code } else { "" };
@@ -31,7 +39,11 @@ pub fn write_text(out: &mut impl Write, reported: &[Reported], style: Style) -> 
         writeln!(
             out,
             "{bold}{}:{}:{reset} {red}{}{reset} {dim}[{}]{reset} {}",
-            r.path, r.finding.line, rule.id, rule.severity, rule.short
+            r.path,
+            r.finding.line,
+            rule.id,
+            rule.severity,
+            message(&r.finding)
         )?;
     }
     if !style.summary {
@@ -52,7 +64,7 @@ pub fn write_json(out: &mut impl Write, reported: &[Reported]) -> io::Result<()>
         .map(|r| {
             serde_json::json!({
                 "id": r.finding.rule.id,
-                "message": r.finding.rule.short,
+                "message": message(&r.finding),
                 "filename": r.path,
                 "linenumber": r.finding.line,
                 "line": r.finding.source_line,

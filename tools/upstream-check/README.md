@@ -30,6 +30,7 @@ Per file the status is one of:
 | `declared-divergence` | salt-lint differs, and the file is listed in `upstream_diverges` | 0 |
 | `MISMATCH` | salt-lint differs and nothing explains it: fix the fixture if it is wrong, otherwise declare the divergence with a reason | 1 |
 | `stale-divergence` | the file is listed in `upstream_diverges`, but salt-lint agrees | 1 |
+| `salz-only` | the case uses `salt_version` or a `salz.toml`, which salt-lint does not have; not run | 0 |
 
 How it runs salt-lint: working directory = case directory, files passed by
 relative path, `--json`, `-t <rule>` for rule directories, and `-c` pointing to

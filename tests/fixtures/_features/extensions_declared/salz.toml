@@ -1,0 +1,3 @@
+salt_version = "3008"
+extensions = ["saltext.dockermod"]
+select = ["version"]

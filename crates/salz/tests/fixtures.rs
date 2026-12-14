@@ -29,7 +29,7 @@ fn case_files(dir: &Path) -> Vec<String> {
                     .to_str()
                     .unwrap()
                     .to_owned();
-                if rel != "expected.json" && rel != ".salt-lint" {
+                if !matches!(rel.as_str(), "expected.json" | ".salt-lint" | "salz.toml") {
                     out.push(rel);
                 }
             }
@@ -69,8 +69,13 @@ fn run_case(dir: &Path, rule: Option<&str>) -> Result<(), Failed> {
     let mut cmd = Command::new(env!("CARGO_BIN_EXE_salz"));
     cmd.current_dir(dir)
         .args(["check", "--output-format", "json"]);
+    if let Some(version) = expected["salt_version"].as_str() {
+        cmd.args(["--salt-version", version]);
+    }
     if let Some(rule) = rule {
         cmd.args(["--isolated", "--select", rule]);
+    } else if dir.join("salz.toml").exists() {
+        cmd.args(["--config", "salz.toml"]);
     } else if dir.join(".salt-lint").exists() {
         cmd.args(["--config", ".salt-lint"]);
     } else {

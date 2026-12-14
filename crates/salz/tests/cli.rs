@@ -424,3 +424,111 @@ fn salz_toml_with_unknown_rule_name_is_error() {
     write(dir.path(), "salz.toml", b"ignore = [\"218\"]\n");
     assert_eq!(salz(dir.path(), &["check", "a.sls"]).status.code(), Some(2));
 }
+
+const DOCKER: &[u8] = b"web:\n  docker_container.running: []\n";
+
+#[test]
+fn detail_in_text_and_json() {
+    let dir = tempfile::tempdir().unwrap();
+    write(dir.path(), "web.sls", DOCKER);
+    let o = salz(
+        dir.path(),
+        &["check", "--isolated", "--salt-version", "3008", "web.sls"],
+    );
+    assert_eq!(o.status.code(), Some(1));
+    assert_eq!(
+        stdout(&o).lines().next().unwrap(),
+        r#"web.sls:2: 301 [HIGH] State module not available in this Salt version: docker_container is not part of Salt 3008; it is provided by saltext-dockermod (add it to "extensions" once installed)"#
+    );
+    let o = salz(
+        dir.path(),
+        &[
+            "check",
+            "--isolated",
+            "--salt-version",
+            "3008",
+            "--output-format",
+            "json",
+            "web.sls",
+        ],
+    );
+    let json: serde_json::Value = serde_json::from_slice(&o.stdout).unwrap();
+    assert_eq!(
+        json[0]["message"],
+        r#"State module not available in this Salt version: docker_container is not part of Salt 3008; it is provided by saltext-dockermod (add it to "extensions" once installed)"#
+    );
+    // Without a version, nothing to report and no detail anywhere.
+    let o = salz(dir.path(), &["check", "--isolated", "web.sls"]);
+    assert_eq!(o.status.code(), Some(0));
+}
+
+#[test]
+fn render_error_only_with_verbose() {
+    let dir = tempfile::tempdir().unwrap();
+    write(
+        dir.path(),
+        "bad.sls",
+        b"{% if %}\nweb:\n  docker_container.running: []\n",
+    );
+    let args = ["check", "--isolated", "--salt-version", "3008", "bad.sls"];
+    let o = salz(dir.path(), &args);
+    assert_eq!(o.status.code(), Some(0), "{}", stderr(&o));
+    assert!(!stderr(&o).contains("not rendered"), "{}", stderr(&o));
+    let mut verbose = args.to_vec();
+    verbose.push("-v");
+    let o = salz(dir.path(), &verbose);
+    assert_eq!(o.status.code(), Some(0));
+    assert!(
+        stderr(&o).contains("bad.sls: not rendered: jinja: "),
+        "{}",
+        stderr(&o)
+    );
+}
+
+#[test]
+fn salt_version_flag_rejects_3007() {
+    let dir = tempfile::tempdir().unwrap();
+    write(dir.path(), "web.sls", DOCKER);
+    let o = salz(
+        dir.path(),
+        &["check", "--isolated", "--salt-version", "3007", "web.sls"],
+    );
+    assert_eq!(o.status.code(), Some(2));
+    assert!(
+        stderr(&o).contains(r#"unsupported Salt version "3007" (supported: 3006, 3008)"#),
+        "{}",
+        stderr(&o)
+    );
+}
+
+#[test]
+fn salt_version_from_salz_toml_with_extension() {
+    let dir = tempfile::tempdir().unwrap();
+    write(dir.path(), "web.sls", DOCKER);
+    write(dir.path(), "salz.toml", b"salt_version = 3008\n");
+    assert_eq!(
+        salz(dir.path(), &["check", "web.sls"]).status.code(),
+        Some(1)
+    );
+    write(
+        dir.path(),
+        "salz.toml",
+        b"salt_version = 3008\nextensions = [\"saltext.dockermod\"]\n",
+    );
+    assert_eq!(
+        salz(dir.path(), &["check", "web.sls"]).status.code(),
+        Some(0)
+    );
+}
+
+#[test]
+fn stdin_is_checked_against_salt_version() {
+    let dir = tempfile::tempdir().unwrap();
+    let o = salz_stdin(
+        dir.path(),
+        &["check", "--isolated", "--salt-version", "3008", "-"],
+        "web:\n  docker_container.running: []\n",
+    );
+    assert_eq!(o.status.code(), Some(1));
+    assert!(stdout(&o).starts_with("-:2: 301 "), "{}", stdout(&o));
+}

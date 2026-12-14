@@ -1,0 +1,16 @@
+{
+  "description": "Files that cannot be rendered (other renderer, Jinja error) are skipped by the version rules without an error; the other rules still run.",
+  "findings": [
+    {
+      "file": "broken.sls",
+      "line": 3,
+      "rule": "201"
+    }
+  ],
+  "upstream_diverges": [],
+  "origin": {
+    "broken.sls": "salz (own edge case)",
+    "py_renderer.sls": "salz (own edge case)",
+    "salz.toml": "salz (own edge case)"
+  }
+}

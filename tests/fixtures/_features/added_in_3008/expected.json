@@ -1,0 +1,15 @@
+{
+  "description": "With salt_version 3006, docker_container is still core, while ssh_pki (added in 3008) is reported.",
+  "findings": [
+    {
+      "file": "init.sls",
+      "line": 5,
+      "rule": "301"
+    }
+  ],
+  "upstream_diverges": [],
+  "origin": {
+    "init.sls": "salz (own edge case)",
+    "salz.toml": "salz (own edge case)"
+  }
+}

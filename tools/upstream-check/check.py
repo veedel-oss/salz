@@ -7,6 +7,9 @@ agrees with. It never modifies fixtures. Standard library only.
 Usage:
     check.py --salt-lint /path/to/venv/bin/salt-lint [--fixtures tests/fixtures] [--markdown]
 
+Cases salt-lint cannot run (an `expected.json` with `salt_version`, or a
+`salz.toml` in the case) are reported as `salz-only` and skipped.
+
 Exit status: 0 when every difference is a declared `upstream_diverges` entry,
 1 otherwise.
 """
@@ -17,7 +20,12 @@ import subprocess
 import sys
 import tempfile
 
-IGNORED = {"expected.json", ".salt-lint"}
+IGNORED = {"expected.json", ".salt-lint", "salz.toml"}
+
+
+def salz_only(case_dir, expected):
+    """Cases salt-lint cannot run: version checks or a native salz.toml."""
+    return "salt_version" in expected or os.path.exists(os.path.join(case_dir, "salz.toml"))
 
 
 def case_files(case_dir):
@@ -94,6 +102,12 @@ def main():
             if not os.path.exists(os.path.join(case, "expected.json")):
                 continue
             name = os.path.relpath(case, root)
+            with open(os.path.join(case, "expected.json")) as f:
+                expected = json.load(f)
+            if salz_only(case, expected):
+                print(f"{'salz-only':20} {name}: not run (salt-lint has no equivalent)", file=sys.stderr)
+                rows.append((name, len(case_files(case)), {"salz-only": len(case_files(case))}))
+                continue
             results = check_case(salt_lint, case, empty.name)
             counts = {}
             for r in results:

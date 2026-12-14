@@ -1,0 +1,29 @@
+{
+  "rule": "302",
+  "salt_version": "3008",
+  "findings": [
+    {
+      "file": "fail/removed_function.sls",
+      "line": 2,
+      "rule": "302"
+    },
+    {
+      "file": "fail/short_form_typo.sls",
+      "line": 4,
+      "rule": "302"
+    },
+    {
+      "file": "fail/typo.sls",
+      "line": 2,
+      "rule": "302"
+    }
+  ],
+  "upstream_diverges": [],
+  "origin": {
+    "fail/removed_function.sls": "salz (own edge case)",
+    "fail/short_form_typo.sls": "salz (own edge case)",
+    "fail/typo.sls": "salz (own edge case)",
+    "pass/not_core_module.sls": "salz (own edge case)",
+    "pass/valid.sls": "salz (own edge case)"
+  }
+}

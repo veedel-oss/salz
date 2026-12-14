@@ -1,0 +1,17 @@
+{
+  "description": "Modules in _states/*.py count as available: by file stem (mymod) or __virtualname__ (docker_container); their functions are not checked.",
+  "findings": [
+    {
+      "file": "init.sls",
+      "line": 8,
+      "rule": "301"
+    }
+  ],
+  "upstream_diverges": [],
+  "origin": {
+    "_states/compat.py": "salz (own edge case)",
+    "_states/mymod.py": "salz (own edge case)",
+    "init.sls": "salz (own edge case)",
+    "salz.toml": "salz (own edge case)"
+  }
+}
