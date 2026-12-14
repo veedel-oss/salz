@@ -165,13 +165,14 @@ salz --version
 
 The fixtures are the specification; these notes say how to meet them.
 
-- **State-function position** (213, 901, 902–915). A line `<indent><module>.<function>`
-  followed by `:` or the end of the line, with an indent of at least one space,
-  where the nearest preceding line that is not blank, not a comment and not
-  Jinja-only (`{%…%}`, `{#…#}`) is an unindented key ending in `:` (the state ID).
-  This covers two- and four-space styles, and the colon-less short form
-  (`  cmd.wait`). It excludes nested keys, e.g. under `- context:`
-  (`nested_key.sls` fixtures).
+- **State-function position** (213, 901, 902–915). Under an unindented
+  `key:` line (the state ID), the first indented line sets the function
+  indentation of that block. Every line at exactly that indentation that reads
+  `<module>.<function>` followed by `:` or the end of the line is a state
+  function. Blank, comment and Jinja-only (`{%…%}`, `{#…#}`) lines are skipped.
+  This covers two- and four-space styles, several functions under one ID, and
+  the colon-less short form (`  cmd.wait`). It excludes nested keys, e.g. under
+  `- context:` (`nested_key.sls` fixtures).
 - **901**: from a `cmd.run` state function, scan the following lines while they
   are indented deeper than the function line. Skip comment and Jinja-only lines;
   a blank line ends the block. Report every line matching `^\s+- quiet` followed by
