@@ -221,6 +221,10 @@ of the declared divergences listed below.
 In each of these cases the fixture expects what salz should do, and salt-lint does something else.
 Every entry below was confirmed by running salt-lint.
 
+Four of them are deliberate behaviour changes rather than plain bug fixes. They
+were approved for salz on 2026-12-14: 205 does not fire on Jinja files, bare
+`# noqa`, `# noqa:<id>` without a space, and unquoted numeric IDs in `tags`.
+
 | Where | salt-lint | Fixture expects | Why salt-lint does it |
 |---|---|---|---|
 | `202/fail/between_raw_blocks.sls`, `206/fail/between_raw_blocks.sls` | no finding | finding on the line between two raw blocks | The raw-block regex is greedy (`.*` with DOTALL), so it blanks everything from the first `{% raw %}` to the *last* `{% endraw %}`. |
