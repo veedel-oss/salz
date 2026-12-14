@@ -308,3 +308,60 @@ fn config_verbosity_counts_like_v() {
     let o = salz(dir.path(), &["check", "a.sls"]);
     assert!(stderr(&o).contains("a.sls"), "{}", stderr(&o));
 }
+
+#[test]
+fn rule_shows_documentation() {
+    let dir = tempfile::tempdir().unwrap();
+    let o = salz(dir.path(), &["rule", "206"]);
+    assert_eq!(o.status.code(), Some(0));
+    assert_eq!(
+        stdout(&o),
+        "206: Jinja variables should have spaces before and after: '{{ var_name }}'\n\n\
+         Jinja variables should have spaces before and after: '{{ var_name }}'\n\n\
+         Tags:     formatting, jinja\n\
+         Severity: LOW\n\
+         Files:    sls, jinja\n"
+    );
+    let o = salz(dir.path(), &["rule", "204"]);
+    assert!(stdout(&o).contains("Files:    all\n"), "{}", stdout(&o));
+}
+
+#[test]
+fn rule_all_lists_every_rule() {
+    let dir = tempfile::tempdir().unwrap();
+    let o = salz(dir.path(), &["rule", "--all"]);
+    assert_eq!(o.status.code(), Some(0));
+    let headers = stdout(&o)
+        .lines()
+        .filter(|l| l.len() > 4 && l.as_bytes()[3] == b':')
+        .count();
+    assert_eq!(headers, 32);
+}
+
+#[test]
+fn rule_unknown_or_missing_is_error() {
+    let dir = tempfile::tempdir().unwrap();
+    let o = salz(dir.path(), &["rule", "999"]);
+    assert_eq!(o.status.code(), Some(2));
+    assert!(stderr(&o).contains("999"));
+    assert_eq!(salz(dir.path(), &["rule"]).status.code(), Some(2));
+}
+
+#[test]
+fn tag_lists_tags_with_rules() {
+    let dir = tempfile::tempdir().unwrap();
+    let o = salz(dir.path(), &["tag"]);
+    assert_eq!(o.status.code(), Some(0));
+    let out = stdout(&o);
+    let lines: Vec<_> = out.lines().collect();
+    assert_eq!(lines.len(), 3, "{out}");
+    assert!(
+        lines[0].starts_with("deprecation") && lines[0].contains("901, 902"),
+        "{out}"
+    );
+    assert!(
+        lines[1].starts_with("formatting") && lines[1].contains("201, 202"),
+        "{out}"
+    );
+    assert_eq!(lines[2], "jinja        202, 206, 209, 211");
+}

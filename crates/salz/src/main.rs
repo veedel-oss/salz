@@ -1,3 +1,4 @@
+mod docs;
 mod output;
 
 use std::io::{self, IsTerminal, Read};
@@ -92,7 +93,35 @@ fn main() -> ExitCode {
     let cli = Cli::parse();
     match cli.command {
         Command::Check(args) => ExitCode::from(check(&args)),
-        Command::Rule(_) | Command::Tag => ExitCode::SUCCESS,
+        Command::Rule(args) => ExitCode::from(rule(&args)),
+        Command::Tag => ExitCode::from(written(docs::write_tags(&mut io::stdout().lock()))),
+    }
+}
+
+fn rule(args: &RuleArgs) -> u8 {
+    let mut out = io::stdout().lock();
+    if args.all {
+        return written(docs::write_all_rules(&mut out));
+    }
+    let Some(id) = &args.id else {
+        eprintln!("error: give a rule ID (e.g. `salz rule 206`) or `--all`");
+        return EXIT_ERROR;
+    };
+    match salz_linter::find_rule(id) {
+        Some(rule) => written(docs::write_rule(&mut out, rule)),
+        None => {
+            eprintln!("error: unknown rule `{id}` (see `salz rule --all`)");
+            EXIT_ERROR
+        }
+    }
+}
+
+/// Exit status after writing to stdout.
+fn written(result: io::Result<()>) -> u8 {
+    if result.is_ok() {
+        EXIT_CLEAN
+    } else {
+        EXIT_ERROR
     }
 }
 
