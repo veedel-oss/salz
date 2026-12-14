@@ -1,0 +1,37 @@
+{
+  "rule": "213",
+  "findings": [
+    {
+      "file": "fail/bare_function.sls",
+      "line": 2,
+      "rule": "213"
+    },
+    {
+      "file": "fail/four_space_indent.sls",
+      "line": 2,
+      "rule": "213"
+    },
+    {
+      "file": "fail/upstream_bad_cmd_state.sls",
+      "line": 3,
+      "rule": "213"
+    }
+  ],
+  "upstream_diverges": [
+    {
+      "file": "fail/four_space_indent.sls",
+      "reason": "Upstream only matches the state function at exactly two spaces of indentation (^\\s{2}); states written in four-space style are missed."
+    },
+    {
+      "file": "fail/bare_function.sls",
+      "reason": "Upstream requires a colon after cmd.wait; the argument-less short form ('  cmd.wait') is missed."
+    }
+  ],
+  "origin": {
+    "fail/bare_function.sls": "salz (own edge case)",
+    "fail/four_space_indent.sls": "salz (own edge case)",
+    "fail/upstream_bad_cmd_state.sls": "salt-lint tests/unit/TestCmdWaitRecommendRule.py BAD_CMD_STATE",
+    "pass/cmd_run_onchanges.sls": "salz (own edge case)",
+    "pass/upstream_good_cmd_state.sls": "salt-lint tests/unit/TestCmdWaitRecommendRule.py GOOD_CMD_STATE"
+  }
+}

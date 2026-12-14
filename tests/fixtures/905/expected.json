@@ -1,0 +1,32 @@
+{
+  "rule": "905",
+  "findings": [
+    {
+      "file": "fail/deprecated_state.sls",
+      "line": 2,
+      "rule": "905"
+    },
+    {
+      "file": "fail/deprecated_state.sls",
+      "line": 6,
+      "rule": "905"
+    },
+    {
+      "file": "fail/four_space_indent.sls",
+      "line": 2,
+      "rule": "905"
+    }
+  ],
+  "upstream_diverges": [
+    {
+      "file": "fail/four_space_indent.sls",
+      "reason": "Upstream only matches the state function at exactly two spaces of indentation (^\\s{2}); states written in four-space style are missed."
+    }
+  ],
+  "origin": {
+    "fail/deprecated_state.sls": "salz (own edge case)",
+    "fail/four_space_indent.sls": "salz (own edge case)",
+    "pass/longer_function_name.sls": "salz (own edge case)",
+    "pass/state_name_as_value.sls": "salz (own edge case)"
+  }
+}

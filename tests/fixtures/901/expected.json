@@ -1,0 +1,40 @@
+{
+  "rule": "901",
+  "findings": [
+    {
+      "file": "fail/four_space_indent.sls",
+      "line": 4,
+      "rule": "901"
+    },
+    {
+      "file": "fail/upstream_bad_quiet_state.sls",
+      "line": 9,
+      "rule": "901"
+    },
+    {
+      "file": "fail/upstream_bad_quiet_state.sls",
+      "line": 14,
+      "rule": "901"
+    },
+    {
+      "file": "fail/upstream_bad_quiet_state.sls",
+      "line": 26,
+      "rule": "901"
+    }
+  ],
+  "upstream_diverges": [
+    {
+      "file": "fail/upstream_bad_quiet_state.sls",
+      "reason": "In upstream's regex ('- quiet\\s?.*') the \\s? can consume the line break, so the match ends on the following line: the quiet option on line 26 is reported on line 27 ({% endif %}). Upstream's own test does not assert this line number."
+    },
+    {
+      "file": "fail/four_space_indent.sls",
+      "reason": "Upstream only matches the state function at exactly two spaces of indentation (^\\s{2}); states written in four-space style are missed."
+    }
+  ],
+  "origin": {
+    "fail/four_space_indent.sls": "salz (own edge case)",
+    "fail/upstream_bad_quiet_state.sls": "salt-lint tests/unit/TestCmdRunQuietRule.py BAD_QUIET_STATE",
+    "pass/upstream_good_quiet_state.sls": "salt-lint tests/unit/TestCmdRunQuietRule.py GOOD_QUIET_STATE"
+  }
+}
