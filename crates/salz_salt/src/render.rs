@@ -3,12 +3,12 @@
 use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::path::{Component, Path, PathBuf};
-use std::sync::OnceLock;
+use std::sync::{Arc, OnceLock};
 
 use minijinja::value::{Rest, Serde, Value};
 use minijinja::{AutoEscape, Environment, Error, ErrorKind, UndefinedBehavior};
 
-use crate::stubs::{EmptyData, SaltFunctions};
+use crate::stubs::{Data, SaltFunctions};
 use crate::{SaltVersion, version_data};
 
 /// Instruction budget for one render; stops runaway loops.
@@ -150,10 +150,11 @@ fn build_environment(root: &Path, version: SaltVersion) -> Environment<'static> 
     });
     env.set_path_join_callback(join_path);
 
-    env.add_global("pillar", Value::from_object(EmptyData));
-    env.add_global("grains", Value::from_object(EmptyData));
-    env.add_global("opts", Value::from_object(EmptyData));
-    env.add_global("salt", Value::from_object(SaltFunctions));
+    let grains = Arc::new(Data::version_grains(version_data(version).salt_tag()));
+    env.add_global("pillar", Value::from_object(Data::default()));
+    env.add_global("grains", Value::from_dyn_object(grains.clone()));
+    env.add_global("opts", Value::from_object(Data::default()));
+    env.add_global("salt", Value::from_object(SaltFunctions { grains }));
     env.add_global("saltenv", "base");
 
     add_salt_stubs(&mut env, version);

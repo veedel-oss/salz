@@ -95,8 +95,10 @@ declaration is checked:
 - Rendering: shebang `#!jinja|yaml` (or none) renders Jinja, `#!yaml` parses
   directly, any other renderer skips the file. Salt's tags `import_yaml`,
   `import_json`, `import_text`, `load_yaml`, `load_json`, `load_text` and
-  `profile` are rewritten into plain Jinja (line count unchanged). `pillar`,
-  `grains` and `opts` are empty; `.get(key, default)` and
+  `profile` are rewritten into plain Jinja (line count unchanged). `pillar`
+  and `opts` are empty; `grains` holds only `saltversion` and
+  `saltversioninfo` of the configured version (`"3008.6"`, `[3008, 6]`);
+  `.get(key, default)` and
   `salt['pillar.get'|'grains.get'|'config.get'|'config.option'|'defaults.get']`
   return the default; other `salt[...]` calls return undefined; undefined
   values chain (`grains.os.family` is undefined, not an error). Salt's Jinja

@@ -161,7 +161,8 @@ another repository. Functions of extension and custom modules are not
 checked.
 
 To see the states, salz renders each SLS file's Jinja the way Salt would,
-without a master: `pillar` and `grains` are empty, `pillar.get(key, default)`
+without a master: `pillar` is empty, `grains` holds only the Salt version
+(`saltversion`, `saltversioninfo`), `pillar.get(key, default)`
 returns the default, `salt['…']` calls return nothing, Salt's filters pass
 values through, and `import_yaml`, `load_yaml`, `{% from "map.jinja" import … %}`
 and `include` read files from the project (relative to the directory of the

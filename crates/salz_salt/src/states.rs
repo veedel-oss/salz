@@ -381,6 +381,28 @@ mod tests {
     }
 
     #[test]
+    fn version_grains_follow_configured_version() {
+        let src = "{% if grains['saltversioninfo'] >= [3008] %}\n\
+                   new:\n  a.b: []\n\
+                   {% else %}\n\
+                   old:\n  c.d: []\n\
+                   {% endif %}\n\
+                   {% if grains.get('saltversioninfo', [0])[0] == 3008\n   \
+                      and salt['grains.get']('saltversion', '') == '3008.6'\n   \
+                      and grains.saltversion == '3008.6' %}\n\
+                   both:\n  e.f: []\n\
+                   {% endif %}\n";
+        assert_eq!(
+            states(src),
+            vec![state("both", "e", Some("f")), state("new", "a", Some("b"))]
+        );
+        let fx = Fixture::new();
+        let env = RenderEnv::new(fx.dir.path().to_owned(), SaltVersion::V3006);
+        let old = extract_states(&fx.dir.path().join("a.sls"), src, &env).unwrap();
+        assert_eq!(old, vec![state("old", "c", Some("d"))]);
+    }
+
+    #[test]
     fn imported_yaml_is_not_escaped() {
         let fx = Fixture::new();
         fx.write("d.yaml", "name: {{ 'web' }}-{{ 'a<b' }}\n");

@@ -1,12 +1,14 @@
 //! Stand-ins for the objects Salt passes to its Jinja templates.
 //!
-//! They make templates render without a master or minion: `pillar` and
-//! `grains` are empty, `pillar.get(key, default)` returns the default, and
-//! execution-module calls (`salt['cmd.run'](...)`) return undefined.
+//! They make templates render without a master or minion: `pillar` is
+//! empty, `grains` holds only the Salt version, `pillar.get(key, default)`
+//! returns the default, and execution-module calls (`salt['cmd.run'](...)`)
+//! return undefined.
 
+use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use minijinja::value::{Enumerator, Object, ObjectRepr, Value};
+use minijinja::value::{Enumerator, Object, ObjectExt, ObjectRepr, Value};
 use minijinja::{Error, ErrorKind, State};
 
 /// Salt functions whose result salz can predict: they return their default
@@ -32,21 +34,47 @@ pub(crate) fn default_arg(args: &[Value]) -> Value {
         .unwrap_or(Value::from(()))
 }
 
-/// `pillar`, `grains`, `opts`: an empty mapping with `.get()`.
-#[derive(Debug)]
-pub(crate) struct EmptyData;
+/// `pillar`, `grains`, `opts`: a fixed mapping (usually empty) with
+/// `.get(key, default)`.
+#[derive(Debug, Default)]
+pub(crate) struct Data(BTreeMap<String, Value>);
 
-impl Object for EmptyData {
+impl Data {
+    /// The grains salz knows: the configured Salt version, as Salt's
+    /// `saltversion` (`"3008.6"`) and `saltversioninfo` (`[3008, 6]`).
+    pub(crate) fn version_grains(salt_tag: &str) -> Data {
+        let info: Vec<Value> = salt_tag
+            .split('.')
+            .filter_map(|n| n.parse::<i64>().ok())
+            .map(Value::from)
+            .collect();
+        Data(BTreeMap::from([
+            ("saltversion".to_owned(), Value::from(salt_tag)),
+            ("saltversioninfo".to_owned(), Value::from(info)),
+        ]))
+    }
+
+    /// `.get(key, default)`: the value, else the default.
+    fn get(&self, args: &[Value]) -> Value {
+        let key = args.iter().find(|a| !a.is_kwargs()).and_then(Value::as_str);
+        match key.and_then(|k| self.0.get(k)) {
+            Some(v) => v.clone(),
+            None => default_arg(args),
+        }
+    }
+}
+
+impl Object for Data {
     fn repr(self: &Arc<Self>) -> ObjectRepr {
         ObjectRepr::Map
     }
 
-    fn get_value(self: &Arc<Self>, _key: &Value) -> Option<Value> {
-        None
+    fn get_value(self: &Arc<Self>, key: &Value) -> Option<Value> {
+        self.0.get(key.as_str()?).cloned()
     }
 
     fn enumerate(self: &Arc<Self>) -> Enumerator {
-        Enumerator::Empty
+        self.mapped_enumerator(|this| Box::new(this.0.keys().cloned().map(Value::from)))
     }
 
     fn call_method(
@@ -56,15 +84,18 @@ impl Object for EmptyData {
         args: &[Value],
     ) -> Result<Value, Error> {
         match method {
-            "get" => Ok(default_arg(args)),
+            "get" => Ok(self.get(args)),
             _ => Err(Error::from(ErrorKind::UnknownMethod)),
         }
     }
 }
 
 /// `salt`: `salt['mod.fn']` and `salt.mod.fn` give a callable.
+/// `grains.get` reads the same grains as the `grains` variable.
 #[derive(Debug)]
-pub(crate) struct SaltFunctions;
+pub(crate) struct SaltFunctions {
+    pub(crate) grains: Arc<Data>,
+}
 
 impl Object for SaltFunctions {
     fn repr(self: &Arc<Self>) -> ObjectRepr {
@@ -74,15 +105,30 @@ impl Object for SaltFunctions {
     fn get_value(self: &Arc<Self>, key: &Value) -> Option<Value> {
         let name = key.as_str()?;
         Some(if name.contains('.') {
-            Value::from_object(SaltFunction(name.to_owned()))
+            self.function(name.to_owned())
         } else {
-            Value::from_object(SaltModule(name.to_owned()))
+            Value::from_object(SaltModule {
+                name: name.to_owned(),
+                functions: self.clone(),
+            })
+        })
+    }
+}
+
+impl SaltFunctions {
+    fn function(self: &Arc<Self>, name: String) -> Value {
+        Value::from_object(SaltFunction {
+            name,
+            grains: self.grains.clone(),
         })
     }
 }
 
 #[derive(Debug)]
-struct SaltModule(String);
+struct SaltModule {
+    name: String,
+    functions: Arc<SaltFunctions>,
+}
 
 impl Object for SaltModule {
     fn repr(self: &Arc<Self>) -> ObjectRepr {
@@ -91,15 +137,15 @@ impl Object for SaltModule {
 
     fn get_value(self: &Arc<Self>, key: &Value) -> Option<Value> {
         let function = key.as_str()?;
-        Some(Value::from_object(SaltFunction(format!(
-            "{}.{function}",
-            self.0
-        ))))
+        Some(self.functions.function(format!("{}.{function}", self.name)))
     }
 }
 
 #[derive(Debug)]
-struct SaltFunction(String);
+struct SaltFunction {
+    name: String,
+    grains: Arc<Data>,
+}
 
 impl Object for SaltFunction {
     fn repr(self: &Arc<Self>) -> ObjectRepr {
@@ -107,7 +153,9 @@ impl Object for SaltFunction {
     }
 
     fn call(self: &Arc<Self>, _state: &mut State<'_, '_>, args: &[Value]) -> Result<Value, Error> {
-        if DEFAULT_RETURNING.contains(&self.0.as_str()) {
+        if self.name == "grains.get" {
+            Ok(self.grains.get(args))
+        } else if DEFAULT_RETURNING.contains(&self.name.as_str()) {
             Ok(default_arg(args))
         } else {
             Ok(Value::UNDEFINED)

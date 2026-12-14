@@ -186,7 +186,10 @@ Whitespace-control markers (`{%-`, `-%}`) are preserved.
   Missing template → empty template.
 - `salz_parse(kind)` filter: parses an imported file's text as YAML/JSON;
   missing, empty or invalid → empty mapping. No auto-escaping (Salt has none).
-- Context: `pillar` and `grains` are empty mappings with
+- Context (amended after review: `grains` holds `saltversion` and
+  `saltversioninfo` of the configured version, e.g. `"3008.6"` and
+  `[3008, 6]`, also through `grains.get` and `salt['grains.get']`, so version
+  guards pick the branch Salt would): `pillar` and `grains` are empty mappings with
   `.get(key, default=None)` returning the default (colon-delimited keys
   included); `salt` returns, for any `salt[...]` or `salt.x.y`, a callable that
   returns undefined; `opts` empty mapping; `saltenv = "base"`; `sls`, `slspath`,
