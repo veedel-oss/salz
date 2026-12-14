@@ -527,6 +527,7 @@ name = "salz_linter"
 version = "0.1.0"
 dependencies = [
  "regex",
+ "salz_salt",
 ]
 
 [[package]]

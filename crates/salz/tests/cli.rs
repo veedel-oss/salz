@@ -353,7 +353,7 @@ fn rule_all_lists_every_rule() {
         .lines()
         .filter(|l| l.len() > 4 && l.as_bytes()[3] == b':')
         .count();
-    assert_eq!(headers, 32);
+    assert_eq!(headers, 34);
 }
 
 #[test]
@@ -372,7 +372,7 @@ fn tag_lists_tags_with_rules() {
     assert_eq!(o.status.code(), Some(0));
     let out = stdout(&o);
     let lines: Vec<_> = out.lines().collect();
-    assert_eq!(lines.len(), 3, "{out}");
+    assert_eq!(lines.len(), 4, "{out}");
     assert!(
         lines[0].starts_with("deprecation") && lines[0].contains("901, 902"),
         "{out}"
@@ -382,6 +382,7 @@ fn tag_lists_tags_with_rules() {
         "{out}"
     );
     assert_eq!(lines[2], "jinja        202, 206, 209, 211");
+    assert_eq!(lines[3], "version      301, 302");
 }
 
 #[test]

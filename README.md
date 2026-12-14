@@ -156,6 +156,8 @@ installed and on your `PATH`.
 | 216 | "onchange" looks like a typo. Did you mean "onchanges"? | formatting | LOW | sls |
 | 217 | "requires" looks like a typo. Did you mean "require"? | formatting | LOW | sls |
 | 219 | Nested dictionaries (in context or defaults) should be over-indented | formatting | HIGH | sls |
+| 301 | State module not available in this Salt version | version | HIGH | sls |
+| 302 | Unknown function of a state module | version | HIGH | sls |
 | 901 | Using the quiet argument with cmd.run is deprecated. Use output_loglevel: quiet | deprecation | HIGH | sls |
 | 902 | State 'elasticsearch_index.absent' is deprecated since SaltStack version '2017.7.0' | deprecation | HIGH | sls |
 | 903 | State 'virt.reverted' is deprecated since SaltStack version '2016.3.0' | deprecation | HIGH | sls |

@@ -21,6 +21,8 @@ static RULES: &[Rule] = &[
     rules::typos::ONCHANGES_TYPO,
     rules::typos::REQUIRE_TYPO,
     rules::states::NESTED_DICT,
+    rules::version::MODULE_NOT_AVAILABLE,
+    rules::version::UNKNOWN_FUNCTION,
     rules::states::CMD_RUN_QUIET,
     rules::states::ELASTICSEARCH_INDEX_ABSENT,
     rules::states::VIRT_REVERTED,

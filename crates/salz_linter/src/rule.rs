@@ -3,6 +3,9 @@
 use std::fmt;
 use std::path::Path;
 
+use salz_salt::StateRef;
+
+use crate::VersionContext;
 use crate::source::Source;
 
 /// How severe a finding is; the levels and names are salt-lint's.
@@ -83,6 +86,19 @@ pub enum Check {
     Text(fn(&Source) -> Vec<Span>),
     /// Called with the file path; a finding is reported on line 1.
     Path(fn(&Path) -> bool),
+    /// Called for every state of the rendered file; runs only when a Salt
+    /// version is configured.
+    States(fn(&StateRef, &VersionContext) -> Option<StateIssue>),
+}
+
+/// A problem with one state, found by a [`Check::States`] rule.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StateIssue {
+    /// Explanation appended to the rule's short description.
+    pub detail: String,
+    /// Report on the function's line (short form: `- function`) rather than
+    /// the module's.
+    pub at_function: bool,
 }
 
 /// A lint rule.
