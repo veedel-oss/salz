@@ -41,10 +41,11 @@ def run_salt_lint(salt_lint, case_dir, files, rule, empty_config):
     proc = subprocess.run(cmd, cwd=case_dir, input="", capture_output=True, text=True)
     if proc.returncode not in (0, 2):
         raise RuntimeError(f"{case_dir}: salt-lint exited {proc.returncode}: {proc.stdout}{proc.stderr}")
-    out = proc.stdout.strip()
-    if proc.returncode == 2 and not out.startswith("["):
+    # With verbosity > 0, salt-lint prints "Examining ..." lines before the JSON.
+    json_lines = [line for line in proc.stdout.splitlines() if line.startswith("[")]
+    if proc.returncode == 2 and len(json_lines) != 1:
         raise RuntimeError(f"{case_dir}: salt-lint error: {proc.stdout}{proc.stderr}")
-    findings = json.loads(out) if out else []
+    findings = json.loads(json_lines[0]) if json_lines else []
     wanted = set(files)
     return {(f["filename"], f["linenumber"], f["id"]) for f in findings if f["filename"] in wanted}
 

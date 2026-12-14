@@ -1,0 +1,31 @@
+{
+  "description": "salt-lint's TestConfig configuration (copied byte-exact as .salt-lint): exclude_paths (file and directory prefixes), skip_list 207/208, tags: formatting, and rules.formatting.ignore with a '**' gitwildmatch pattern. verbosity only affects output.",
+  "findings": [
+    {
+      "file": "state.sls",
+      "line": 4,
+      "rule": "206"
+    },
+    {
+      "file": "test.jinja",
+      "line": 1,
+      "rule": "206"
+    }
+  ],
+  "upstream_diverges": [
+    {
+      "file": "test.jinja",
+      "reason": "salt-lint also reports 205 (use the .sls extension) for Jinja files; see 205/pass/macros.jinja."
+    }
+  ],
+  "origin": {
+    ".salt-lint": "salt-lint tests/unit/TestConfig.py SALT_LINT_CONFIG",
+    "exclude/this/sub-directory/b.sls": "salz (own edge case)",
+    "exclude_this_directory/a.sls": "salz (own edge case)",
+    "exclude_this_file": "salz (own edge case)",
+    "state.sls": "salz (own edge case)",
+    "test.jinja": "salz (own edge case)",
+    "tests/other/test.jinja": "salz (own edge case)",
+    "tests/test-extension-failure": "salz (own edge case)"
+  }
+}

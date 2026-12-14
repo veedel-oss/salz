@@ -1,0 +1,9 @@
+{
+  "description": "salt-lint's own noqa tests: '# noqa: 204' and '# noqa: 204 206' on one line.",
+  "findings": [],
+  "upstream_diverges": [],
+  "origin": {
+    "line_skip.sls": "salt-lint tests/unit/TestSkipRule.py LINE_SKIP",
+    "line_skip_multiple.sls": "salt-lint tests/unit/TestSkipRule.py LINE_SKIP_MULTIPLE"
+  }
+}

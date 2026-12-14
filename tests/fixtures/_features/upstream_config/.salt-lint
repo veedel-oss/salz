@@ -1,0 +1,17 @@
+
+---
+exclude_paths:
+  - exclude_this_file
+  - exclude_this_directory/
+  - exclude/this/sub-directory/
+skip_list:
+  - 207
+  - 208
+tags:
+  - formatting
+verbosity: 1
+rules:
+  formatting:
+    ignore: |
+      tests/test-extension-failure
+      tests/**/*.jinja
