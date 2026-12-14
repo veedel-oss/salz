@@ -23,6 +23,7 @@
     "fail/removed_function.sls": "salz (own edge case)",
     "fail/short_form_typo.sls": "salz (own edge case)",
     "fail/typo.sls": "salz (own edge case)",
+    "pass/alias_functions.sls": "salz (final review: functions made with alias_function)",
     "pass/not_core_module.sls": "salz (own edge case)",
     "pass/valid.sls": "salz (own edge case)"
   }

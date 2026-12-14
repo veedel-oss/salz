@@ -51,6 +51,18 @@ def _assigned(node, name):
     return None
 
 
+def _alias_function_target(node):
+    """`name = salt.utils.functools.alias_function(fn, "name")`: the name."""
+    if not (isinstance(node, ast.Assign) and len(node.targets) == 1):
+        return None
+    target, call = node.targets[0], node.value
+    if not (isinstance(target, ast.Name) and isinstance(call, ast.Call)):
+        return None
+    func = call.func
+    called = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", None)
+    return target.id if called == "alias_function" else None
+
+
 def parse_state_module(path):
     """Return (module name, set of public function names) for one file."""
     tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
@@ -61,6 +73,10 @@ def parse_state_module(path):
     for node in _top_level_statements(tree.body):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             functions.add(node.name)
+            continue
+        alias = _alias_function_target(node)
+        if alias:
+            functions.add(alias)
             continue
         value = _assigned(node, "__virtualname__")
         if isinstance(value, ast.Constant) and isinstance(value.value, str):

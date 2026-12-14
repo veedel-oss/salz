@@ -524,7 +524,8 @@
       "script",
       "wait",
       "wait_call",
-      "wait_script"
+      "wait_script",
+      "watch"
     ],
     "composer": [
       "installed",
@@ -686,6 +687,8 @@
       "ring"
     ],
     "event": [
+      "fire_master",
+      "mod_watch",
       "send",
       "wait"
     ],
@@ -1188,8 +1191,10 @@
       "stop"
     ],
     "module": [
+      "mod_watch",
       "run",
-      "wait"
+      "wait",
+      "watch"
     ],
     "mongodb_database": [
       "absent"
@@ -1523,6 +1528,7 @@
       "mode"
     ],
     "rabbitmq_cluster": [
+      "join",
       "joined"
     ],
     "rabbitmq_plugin": [
@@ -1736,6 +1742,7 @@
     ],
     "system": [
       "computer_desc",
+      "computer_description",
       "computer_name",
       "hostname",
       "join_domain",
@@ -1836,6 +1843,7 @@
       "volume_defined"
     ],
     "virtualenv": [
+      "manage",
       "managed"
     ],
     "webutil": [

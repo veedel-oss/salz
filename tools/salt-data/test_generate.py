@@ -28,6 +28,11 @@ class StatesTest(unittest.TestCase):
     def test_func_alias_renames(self):
         self.assertEqual(self.states["pkg"], ["installed", "list"])
 
+    def test_alias_function_assignments_collected(self):
+        self.assertEqual(
+            self.states["aliased"], ["fire_master", "send", "wait", "watch"]
+        )
+
     def test_dunder_load_restricts(self):
         self.assertEqual(self.states["restricted"], ["visible"])
 

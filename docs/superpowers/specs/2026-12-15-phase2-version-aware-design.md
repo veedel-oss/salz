@@ -226,7 +226,9 @@ them are not seen. That is a false negative, which the anti-goals accept.
 - Module name: top-level `__virtualname__` string, else file stem. Several
   files with the same name (`x509.py`, `x509_v2.py`) → union of functions.
 - Functions: top-level `def` not starting with `_`, renamed by
-  `__func_alias__`; `__load__`, if present, restricts the list.
+  `__func_alias__`; `__load__`, if present, restricts the list. (Amended
+  after review: also `name = salt.utils.functools.alias_function(fn, "name")`
+  assignments, e.g. `event.fire_master`, `cmd.watch`.)
 - Tags used: latest patch of each supported line at generation time
   (currently `v3006.31`, `v3008.6`); recorded in the JSON.
 - `crates/salz_salt/data/extensions.toml`, maintained by hand:

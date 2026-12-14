@@ -25,8 +25,9 @@ and in salz's tests (`data_tags_are_pinned`) when they change.
 
 - module name: top-level `__virtualname__` string, else the file stem;
   files sharing a name (`x509.py`, `x509_v2.py`) are merged;
-- functions: top-level `def`s (also inside top-level `if`/`try`) not starting
-  with `_`, renamed by `__func_alias__`, restricted by `__load__`;
+- functions: top-level `def`s (also inside top-level `if`/`try`) and
+  `name = ….alias_function(fn, "name")` assignments, not starting with `_`,
+  renamed by `__func_alias__`, restricted by `__load__`;
 - Jinja names: `@jinja_filter`, `@jinja_test`, `@jinja_global` across `salt/`,
   plus `env.filters[...]`, `env.tests[...]`, `env.globals[...]` assignments in
   `salt/utils/templates.py`.

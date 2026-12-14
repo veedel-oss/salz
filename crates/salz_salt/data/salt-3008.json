@@ -190,7 +190,8 @@
       "script",
       "wait",
       "wait_call",
-      "wait_script"
+      "wait_script",
+      "watch"
     ],
     "cron": [
       "absent",
@@ -231,6 +232,8 @@
       "wait_set"
     ],
     "event": [
+      "fire_master",
+      "mod_watch",
       "send",
       "wait"
     ],
@@ -393,8 +396,10 @@
       "present"
     ],
     "module": [
+      "mod_watch",
       "run",
-      "wait"
+      "wait",
+      "watch"
     ],
     "mount": [
       "fstab_absent",
@@ -537,6 +542,7 @@
       "mode"
     ],
     "rabbitmq_cluster": [
+      "join",
       "joined"
     ],
     "rabbitmq_plugin": [
@@ -671,6 +677,7 @@
     ],
     "system": [
       "computer_desc",
+      "computer_description",
       "computer_name",
       "hostname",
       "join_domain",
@@ -707,6 +714,7 @@
       "present"
     ],
     "virtualenv": [
+      "manage",
       "managed"
     ],
     "win_dacl": [
