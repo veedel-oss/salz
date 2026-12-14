@@ -27,6 +27,7 @@
     "fail/deprecated_state.sls": "salz (own edge case)",
     "fail/four_space_indent.sls": "salz (own edge case)",
     "pass/longer_function_name.sls": "salz (own edge case)",
+    "pass/nested_key.sls": "salz (own edge case)",
     "pass/state_name_as_value.sls": "salz (own edge case)"
   }
 }

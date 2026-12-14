@@ -38,6 +38,7 @@
     "fail/four_space_indent.sls": "salz (own edge case)",
     "fail/upstream_bad_states_line.sls": "salt-lint tests/unit/TestDeprecationRule.py BAD_STATES_LINE",
     "pass/longer_function_name.sls": "salz (own edge case)",
+    "pass/nested_key.sls": "salz (own edge case)",
     "pass/state_name_as_value.sls": "salz (own edge case)",
     "pass/upstream_good_states_line.sls": "salt-lint tests/unit/TestDeprecationRule.py GOOD_STATES_LINE"
   }

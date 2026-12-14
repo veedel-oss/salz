@@ -32,6 +32,7 @@
     "fail/four_space_indent.sls": "salz (own edge case)",
     "fail/upstream_bad_cmd_state.sls": "salt-lint tests/unit/TestCmdWaitRecommendRule.py BAD_CMD_STATE",
     "pass/cmd_run_onchanges.sls": "salz (own edge case)",
+    "pass/nested_key.sls": "salz (own edge case)",
     "pass/upstream_good_cmd_state.sls": "salt-lint tests/unit/TestCmdWaitRecommendRule.py GOOD_CMD_STATE"
   }
 }
