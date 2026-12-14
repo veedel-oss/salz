@@ -15,6 +15,8 @@ clap = { version = "4.6", features = ["derive"] }
 globset = "0.4"
 ignore = "0.4"
 libtest-mimic = "0.8"
+minijinja = { version = "3.1", features = ["loop_controls", "fuel", "serde", "json"] }
+minijinja-contrib = { version = "3.1", features = ["pycompat"] }
 rayon = "1"
 regex = "1.13"
 serde = { version = "1", features = ["derive"] }
