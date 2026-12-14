@@ -7,6 +7,11 @@
       "rule": "219"
     },
     {
+      "file": "fail/hyphenated_key.sls",
+      "line": 6,
+      "rule": "219"
+    },
+    {
       "file": "fail/upstream_bad_nested_dict_state.sls",
       "line": 7,
       "rule": "219"
@@ -25,12 +30,28 @@
       "file": "fail/upstream_bad_nested_dict_state.sls",
       "line": 29,
       "rule": "219"
+    },
+    {
+      "file": "fail/valueless_nested_key.sls",
+      "line": 6,
+      "rule": "219"
     }
   ],
-  "upstream_diverges": [],
+  "upstream_diverges": [
+    {
+      "file": "fail/hyphenated_key.sls",
+      "reason": "Upstream's key class [^-{[\\s]* excludes '-' anywhere in the key, so an under-indented 'custom-var:' is missed."
+    },
+    {
+      "file": "fail/valueless_nested_key.sls",
+      "reason": "In upstream's ':\\s.+' the '\\s' can match the line break after 'nested:', so the match ends on the child line and is reported on line 7 instead of line 6."
+    }
+  ],
   "origin": {
     "fail/four_space_style_under_indented.sls": "salz (own edge case)",
+    "fail/hyphenated_key.sls": "salz (own edge case)",
     "fail/upstream_bad_nested_dict_state.sls": "salt-lint tests/unit/TestNestedDictRule.py BAD_NESTED_DICT_STATE",
+    "fail/valueless_nested_key.sls": "salz (own edge case)",
     "pass/four_space_style.sls": "salz (own edge case)",
     "pass/upstream_good_nested_dict_state.sls": "salt-lint tests/unit/TestNestedDictRule.py GOOD_NESTED_DICT_STATE"
   }

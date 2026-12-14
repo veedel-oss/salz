@@ -17,6 +17,11 @@
       "rule": "211"
     },
     {
+      "file": "fail/salt_pillar_get.sls",
+      "line": 3,
+      "rule": "211"
+    },
+    {
       "file": "fail/upstream_bad_statement_line.sls",
       "line": 9,
       "rule": "211"
@@ -29,18 +34,23 @@
   ],
   "upstream_diverges": [
     {
+      "file": "fail/in_statement.sls",
+      "reason": "Upstream only checks inside {{ ... }} expressions; the same mistake inside a {% ... %} statement is missed."
+    },
+    {
       "file": "fail/no_space.sls",
       "reason": "Upstream's regex expects exactly one arbitrary character between '{{' (plus optional space/-/+) and 'pillar', so '{{pillar.get[' is missed."
     },
     {
-      "file": "fail/in_statement.sls",
-      "reason": "Upstream only checks inside {{ ... }} expressions; the same mistake inside a {% ... %} statement is missed."
+      "file": "fail/salt_pillar_get.sls",
+      "reason": "Upstream's regex expects exactly one character between '{{ ' and 'pillar', so 'salt.pillar.get[' is missed."
     }
   ],
   "origin": {
     "fail/grains.jinja": "salz (own edge case)",
     "fail/in_statement.sls": "salz (own edge case)",
     "fail/no_space.sls": "salz (own edge case)",
+    "fail/salt_pillar_get.sls": "salz (own edge case)",
     "fail/upstream_bad_statement_line.sls": "salt-lint tests/unit/TestJinjaPillarGrainsGetFormatRule.py BAD_STATEMENT_LINE",
     "pass/upstream_good_statement_line.sls": "salt-lint tests/unit/TestJinjaPillarGrainsGetFormatRule.py GOOD_STATEMENT_LINE"
   }

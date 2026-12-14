@@ -179,13 +179,13 @@ of the declared divergences listed below.
 | `208` | 5 | 5 | 0 | 0 | 0 |
 | `209` | 4 | 4 | 0 | 0 | 0 |
 | `210` | 4 | 4 | 0 | 0 | 0 |
-| `211` | 5 | 3 | 2 | 0 | 0 |
+| `211` | 6 | 3 | 3 | 0 | 0 |
 | `212` | 27 | 27 | 0 | 0 | 0 |
 | `213` | 6 | 4 | 2 | 0 | 0 |
 | `214` | 8 | 8 | 0 | 0 | 0 |
 | `216` | 3 | 3 | 0 | 0 | 0 |
 | `217` | 3 | 3 | 0 | 0 | 0 |
-| `219` | 4 | 4 | 0 | 0 | 0 |
+| `219` | 6 | 4 | 2 | 0 | 0 |
 | `901` | 3 | 1 | 2 | 0 | 0 |
 | `902` | 5 | 4 | 1 | 0 | 0 |
 | `903` | 5 | 4 | 1 | 0 | 0 |
@@ -231,8 +231,11 @@ were approved for salz on 2026-12-14: 205 does not fire on Jinja files, bare
 | `205/pass/macros.jinja`, `template.j2`, `template.jinja2`, `_features/upstream_config/test.jinja` | 205 on line 1 | nothing | 205 runs on every file type, so Jinja templates get told to use `.sls`. |
 | `211/fail/no_space.sls` | no finding | finding | `{{( \|\-\|\+)?.(pillar…` needs exactly one arbitrary character before `pillar`; `{{pillar.get[` has none. |
 | `211/fail/in_statement.sls` | no finding | finding | The regex only looks inside `{{ … }}`; `{% set x = pillar.get['x'] %}` has the same mistake. |
+| `211/fail/salt_pillar_get.sls` | no finding | finding | The single arbitrary character before `pillar` cannot cover `salt.`, so `{{ salt.pillar.get['x'] }}` is missed. |
 | `213/fail/four_space_indent.sls`, `901/fail/four_space_indent.sls`, `902`–`915/fail/four_space_indent.sls` | no finding | finding | The state function must be indented by exactly two spaces (`^\s{2}`); four-space style states are never matched. |
 | `213/fail/bare_function.sls` | no finding | finding | `cmd.wait` without a trailing colon (no arguments) is not matched. |
+| `219/fail/hyphenated_key.sls` | no finding | finding | The key class `[^-{[\s]*` excludes `-` anywhere in the key, so `custom-var:` never reaches its colon. |
+| `219/fail/valueless_nested_key.sls` | line 7 | line 6 | In `:\s.+` the `\s` can match the line break after `nested:`, so the match ends on the child line `key: value` and is reported there. |
 | `901/fail/upstream_bad_quiet_state.sls` (third finding) | line 27 | line 26 | In `- quiet\s?.*` the `\s?` can match the line break, so the match ends on the next line (`{% endif %}`). Upstream's own test does not assert this line number. |
 | `_features/noqa_bare` | finding | nothing | Bare `# noqa` is not supported by salt-lint; the project brief requires per-line noqa. |
 | `_features/noqa_no_space_after_colon` | finding | nothing | `# noqa:206` produces the token `:206`, which matches no ID. |

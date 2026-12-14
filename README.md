@@ -185,8 +185,10 @@ salz fixes these salt-lint problems on purpose (details and test cases in
   from the first `{% raw %}` to the last `{% endraw %}`).
 - State rules (213, 901, 902–915) find states in any indentation style, not only
   with two spaces, and `cmd.wait` without a colon.
-- 211 also finds `{{pillar.get[...]}}` without a space and the same mistake in
-  `{% ... %}` statements.
+- 211 also finds `{{pillar.get[...]}}` without a space, `{{ salt.pillar.get[...] }}`
+  and the same mistake in `{% ... %}` statements.
+- 219 also finds under-indented keys containing a hyphen (`custom-var:`), and
+  reports an under-indented key without a value (`nested:`) on its own line.
 - 901 reports the `- quiet` line itself.
 - 205 does not ask Jinja templates (`.jinja`, `.jinja2`, `.j2`) to use `.sls`.
 - A bare `# noqa` suppresses all rules on the line; `# noqa:206` works without a space.
