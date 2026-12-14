@@ -1,0 +1,22 @@
+{
+  "rule": "209",
+  "findings": [
+    {
+      "file": "fail/comment.jinja",
+      "line": 1,
+      "rule": "209"
+    },
+    {
+      "file": "fail/upstream_bad_comment_line.sls",
+      "line": 2,
+      "rule": "209"
+    }
+  ],
+  "upstream_diverges": [],
+  "origin": {
+    "fail/comment.jinja": "salz (own edge case)",
+    "fail/upstream_bad_comment_line.sls": "salt-lint tests/unit/TestJinjaCommentHasSpaces.py BAD_COMMENT_LINE",
+    "pass/comment.jinja": "salz (own edge case)",
+    "pass/upstream_good_comment_line.sls": "salt-lint tests/unit/TestJinjaCommentHasSpaces.py GOOD_COMMENT_LINE"
+  }
+}

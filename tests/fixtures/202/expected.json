@@ -1,0 +1,46 @@
+{
+  "rule": "202",
+  "findings": [
+    {
+      "file": "fail/between_raw_blocks.sls",
+      "line": 4,
+      "rule": "202"
+    },
+    {
+      "file": "fail/no_space_before_end.sls",
+      "line": 1,
+      "rule": "202"
+    },
+    {
+      "file": "fail/statement.jinja",
+      "line": 1,
+      "rule": "202"
+    },
+    {
+      "file": "fail/two_on_one_line.sls",
+      "line": 1,
+      "rule": "202"
+    },
+    {
+      "file": "fail/upstream_bad_statement_line.sls",
+      "line": 2,
+      "rule": "202"
+    }
+  ],
+  "upstream_diverges": [
+    {
+      "file": "fail/between_raw_blocks.sls",
+      "reason": "Upstream blanks Jinja raw blocks with a greedy regex ({% raw %}.*{% endraw %}, DOTALL), so everything between the first {% raw %} and the last {% endraw %} is skipped, including normal text between two raw blocks."
+    }
+  ],
+  "origin": {
+    "fail/between_raw_blocks.sls": "salz (own edge case)",
+    "fail/no_space_before_end.sls": "salz (own edge case)",
+    "fail/statement.jinja": "salz (own edge case)",
+    "fail/two_on_one_line.sls": "salz (own edge case)",
+    "fail/upstream_bad_statement_line.sls": "salt-lint tests/unit/TestJinjaStatementHasSpaces.py BAD_STATEMENT_LINE",
+    "pass/multiline_statement.sls": "salz (own edge case)",
+    "pass/upstream_good_statement_line.sls": "salt-lint tests/unit/TestJinjaStatementHasSpaces.py GOOD_STATEMENT_LINE",
+    "pass/whitespace_control.sls": "salz (own edge case)"
+  }
+}

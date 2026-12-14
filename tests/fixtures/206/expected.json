@@ -1,0 +1,73 @@
+{
+  "rule": "206",
+  "findings": [
+    {
+      "file": "fail/between_raw_blocks.sls",
+      "line": 4,
+      "rule": "206"
+    },
+    {
+      "file": "fail/two_on_one_line.sls",
+      "line": 1,
+      "rule": "206"
+    },
+    {
+      "file": "fail/upstream_bad_variable_ending_in_integer.sls",
+      "line": 2,
+      "rule": "206"
+    },
+    {
+      "file": "fail/upstream_bad_variable_ending_in_integer_right.sls",
+      "line": 2,
+      "rule": "206"
+    },
+    {
+      "file": "fail/upstream_bad_variable_line.sls",
+      "line": 2,
+      "rule": "206"
+    },
+    {
+      "file": "fail/upstream_bad_variable_line_raw.sls",
+      "line": 5,
+      "rule": "206"
+    },
+    {
+      "file": "fail/upstream_double_quoted_integer_leading_space_is_invalid.sls",
+      "line": 2,
+      "rule": "206"
+    },
+    {
+      "file": "fail/upstream_double_quoted_integer_trailing_space_is_invalid.sls",
+      "line": 2,
+      "rule": "206"
+    },
+    {
+      "file": "fail/variable.jinja",
+      "line": 1,
+      "rule": "206"
+    }
+  ],
+  "upstream_diverges": [
+    {
+      "file": "fail/between_raw_blocks.sls",
+      "reason": "Upstream blanks Jinja raw blocks with a greedy regex ({% raw %}.*{% endraw %}, DOTALL), so everything between the first {% raw %} and the last {% endraw %} is skipped, including normal text between two raw blocks."
+    }
+  ],
+  "origin": {
+    "fail/between_raw_blocks.sls": "salz (own edge case)",
+    "fail/two_on_one_line.sls": "salz (own edge case)",
+    "fail/upstream_bad_variable_ending_in_integer.sls": "salt-lint tests/unit/TestJinjaVariableHasSpaces.py BAD_VARIABLE_ENDING_IN_INTEGER",
+    "fail/upstream_bad_variable_ending_in_integer_right.sls": "salt-lint tests/unit/TestJinjaVariableHasSpaces.py BAD_VARIABLE_ENDING_IN_INTEGER_RIGHT",
+    "fail/upstream_bad_variable_line.sls": "salt-lint tests/unit/TestJinjaVariableHasSpaces.py BAD_VARIABLE_LINE",
+    "fail/upstream_bad_variable_line_raw.sls": "salt-lint tests/unit/TestJinjaVariableHasSpaces.py BAD_VARIABLE_LINE_RAW",
+    "fail/upstream_double_quoted_integer_leading_space_is_invalid.sls": "salt-lint tests/unit/TestJinjaVariableHasSpaces.py DOUBLE_QUOTED_INTEGER_LEADING_SPACE_IS_INVALID",
+    "fail/upstream_double_quoted_integer_trailing_space_is_invalid.sls": "salt-lint tests/unit/TestJinjaVariableHasSpaces.py DOUBLE_QUOTED_INTEGER_TRAILING_SPACE_IS_INVALID",
+    "fail/variable.jinja": "salz (own edge case)",
+    "pass/dict_literal.sls": "salz (own edge case)",
+    "pass/upstream_double_quoted_integer_is_valid.sls": "salt-lint tests/unit/TestJinjaVariableHasSpaces.py DOUBLE_QUOTED_INTEGER_IS_VALID",
+    "pass/upstream_good_variable_line.sls": "salt-lint tests/unit/TestJinjaVariableHasSpaces.py GOOD_VARIABLE_LINE",
+    "pass/upstream_good_variable_line_raw.sls": "salt-lint tests/unit/TestJinjaVariableHasSpaces.py GOOD_VARIABLE_LINE_RAW",
+    "pass/upstream_nested_literal_braces.sls": "salt-lint tests/unit/TestJinjaVariableHasSpaces.py NESTED_LITERAL_BRACES",
+    "pass/whitespace_control.sls": "salz (own edge case)"
+  }
+}
