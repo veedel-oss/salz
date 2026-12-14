@@ -1,0 +1,39 @@
+{
+  "rule": "201",
+  "findings": [
+    {
+      "file": "fail/crlf_with_trailing_space.sls",
+      "line": 1,
+      "rule": "201"
+    },
+    {
+      "file": "fail/trailing_space.jinja",
+      "line": 1,
+      "rule": "201"
+    },
+    {
+      "file": "fail/trailing_tab.sls",
+      "line": 2,
+      "rule": "201"
+    },
+    {
+      "file": "fail/upstream_line_and_whitespace.sls",
+      "line": 4,
+      "rule": "201"
+    },
+    {
+      "file": "fail/whitespace_only_line.sls",
+      "line": 2,
+      "rule": "201"
+    }
+  ],
+  "upstream_diverges": [],
+  "origin": {
+    "fail/crlf_with_trailing_space.sls": "salz (own edge case)",
+    "fail/trailing_space.jinja": "salz (own edge case)",
+    "fail/trailing_tab.sls": "salz (own edge case)",
+    "fail/upstream_line_and_whitespace.sls": "salt-lint tests/unit/TestTrailingWhitespaceRule.py LINE_AND_WHITESPACE",
+    "fail/whitespace_only_line.sls": "salz (own edge case)",
+    "pass/crlf_line_endings.sls": "salz (own edge case)"
+  }
+}

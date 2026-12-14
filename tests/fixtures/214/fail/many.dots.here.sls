@@ -1,0 +1,2 @@
+/tmp/a:
+  file.managed: []

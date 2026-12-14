@@ -1,0 +1,41 @@
+{
+  "rule": "204",
+  "findings": [
+    {
+      "file": "fail/161.jinja",
+      "line": 1,
+      "rule": "204"
+    },
+    {
+      "file": "fail/161.sls",
+      "line": 1,
+      "rule": "204"
+    },
+    {
+      "file": "fail/multibyte_161_chars.sls",
+      "line": 1,
+      "rule": "204"
+    },
+    {
+      "file": "fail/upstream_long_line.sls",
+      "line": 4,
+      "rule": "204"
+    },
+    {
+      "file": "fail/upstream_skiprule_line.sls",
+      "line": 4,
+      "rule": "204"
+    }
+  ],
+  "upstream_diverges": [],
+  "origin": {
+    "fail/161.jinja": "salz (own edge case)",
+    "fail/161.sls": "salz (own edge case)",
+    "fail/multibyte_161_chars.sls": "salz (own edge case)",
+    "fail/upstream_long_line.sls": "salt-lint tests/unit/TestLineTooLong.py LONG_LINE",
+    "fail/upstream_skiprule_line.sls": "salt-lint tests/unit/TestSkipRule.py LINE",
+    "pass/crlf_160.sls": "salz (own edge case)",
+    "pass/exactly_160.sls": "salz (own edge case)",
+    "pass/multibyte_160_chars.sls": "salz (own edge case)"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "rule": "205",
+  "findings": [
+    {
+      "file": "fail/state.SLS",
+      "line": 1,
+      "rule": "205"
+    },
+    {
+      "file": "fail/state.yml",
+      "line": 1,
+      "rule": "205"
+    },
+    {
+      "file": "fail/test-extension-failure",
+      "line": 1,
+      "rule": "205"
+    }
+  ],
+  "upstream_diverges": [
+    {
+      "file": "pass/macros.jinja",
+      "reason": "Upstream applies 205 to every file type, so Jinja templates/macros (.jinja, .jinja2, .j2) are told to use the .sls extension, although they are not state files."
+    },
+    {
+      "file": "pass/template.j2",
+      "reason": "Upstream applies 205 to every file type, so Jinja templates/macros (.jinja, .jinja2, .j2) are told to use the .sls extension, although they are not state files."
+    },
+    {
+      "file": "pass/template.jinja2",
+      "reason": "Upstream applies 205 to every file type, so Jinja templates/macros (.jinja, .jinja2, .j2) are told to use the .sls extension, although they are not state files."
+    }
+  ],
+  "origin": {
+    "fail/state.SLS": "salz (own edge case)",
+    "fail/state.yml": "salz (own edge case)",
+    "fail/test-extension-failure": "salt-lint tests/test-extension-failure",
+    "pass/init.sls": "salz (own edge case)",
+    "pass/macros.jinja": "salz (own edge case)",
+    "pass/template.j2": "salz (own edge case)",
+    "pass/template.jinja2": "salz (own edge case)",
+    "pass/test-extension-success.sls": "salt-lint tests/test-extension-success.sls"
+  }
+}

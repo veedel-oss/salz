@@ -1,0 +1,165 @@
+{
+  "rule": "212",
+  "findings": [
+    {
+      "file": "fail/bom_at_start.sls",
+      "line": 1,
+      "rule": "212"
+    },
+    {
+      "file": "fail/nbsp.jinja",
+      "line": 1,
+      "rule": "212"
+    },
+    {
+      "file": "fail/upstream_line_u000b.sls",
+      "line": 4,
+      "rule": "212"
+    },
+    {
+      "file": "fail/upstream_line_u000c.sls",
+      "line": 4,
+      "rule": "212"
+    },
+    {
+      "file": "fail/upstream_line_u0085.sls",
+      "line": 4,
+      "rule": "212"
+    },
+    {
+      "file": "fail/upstream_line_u00a0.sls",
+      "line": 4,
+      "rule": "212"
+    },
+    {
+      "file": "fail/upstream_line_u1680.sls",
+      "line": 4,
+      "rule": "212"
+    },
+    {
+      "file": "fail/upstream_line_u180e.sls",
+      "line": 4,
+      "rule": "212"
+    },
+    {
+      "file": "fail/upstream_line_u2000.sls",
+      "line": 4,
+      "rule": "212"
+    },
+    {
+      "file": "fail/upstream_line_u2001.sls",
+      "line": 4,
+      "rule": "212"
+    },
+    {
+      "file": "fail/upstream_line_u2002.sls",
+      "line": 4,
+      "rule": "212"
+    },
+    {
+      "file": "fail/upstream_line_u2003.sls",
+      "line": 4,
+      "rule": "212"
+    },
+    {
+      "file": "fail/upstream_line_u2004.sls",
+      "line": 4,
+      "rule": "212"
+    },
+    {
+      "file": "fail/upstream_line_u2005.sls",
+      "line": 4,
+      "rule": "212"
+    },
+    {
+      "file": "fail/upstream_line_u2006.sls",
+      "line": 4,
+      "rule": "212"
+    },
+    {
+      "file": "fail/upstream_line_u2007.sls",
+      "line": 4,
+      "rule": "212"
+    },
+    {
+      "file": "fail/upstream_line_u2008.sls",
+      "line": 4,
+      "rule": "212"
+    },
+    {
+      "file": "fail/upstream_line_u2009.sls",
+      "line": 4,
+      "rule": "212"
+    },
+    {
+      "file": "fail/upstream_line_u200a.sls",
+      "line": 4,
+      "rule": "212"
+    },
+    {
+      "file": "fail/upstream_line_u200b.sls",
+      "line": 4,
+      "rule": "212"
+    },
+    {
+      "file": "fail/upstream_line_u2028.sls",
+      "line": 4,
+      "rule": "212"
+    },
+    {
+      "file": "fail/upstream_line_u2029.sls",
+      "line": 4,
+      "rule": "212"
+    },
+    {
+      "file": "fail/upstream_line_u202f.sls",
+      "line": 4,
+      "rule": "212"
+    },
+    {
+      "file": "fail/upstream_line_u205f.sls",
+      "line": 4,
+      "rule": "212"
+    },
+    {
+      "file": "fail/upstream_line_u3000.sls",
+      "line": 4,
+      "rule": "212"
+    },
+    {
+      "file": "fail/upstream_line_ufeff.sls",
+      "line": 4,
+      "rule": "212"
+    }
+  ],
+  "upstream_diverges": [],
+  "origin": {
+    "fail/bom_at_start.sls": "salz (own edge case)",
+    "fail/nbsp.jinja": "salz (own edge case)",
+    "fail/upstream_line_u000b.sls": "salt-lint tests/unit/TestNoIrregularSpacesRule.py LINE (formatted with U+000B)",
+    "fail/upstream_line_u000c.sls": "salt-lint tests/unit/TestNoIrregularSpacesRule.py LINE (formatted with U+000C)",
+    "fail/upstream_line_u0085.sls": "salt-lint tests/unit/TestNoIrregularSpacesRule.py LINE (formatted with U+0085)",
+    "fail/upstream_line_u00a0.sls": "salt-lint tests/unit/TestNoIrregularSpacesRule.py LINE (formatted with U+00A0)",
+    "fail/upstream_line_u1680.sls": "salt-lint tests/unit/TestNoIrregularSpacesRule.py LINE (formatted with U+1680)",
+    "fail/upstream_line_u180e.sls": "salt-lint tests/unit/TestNoIrregularSpacesRule.py LINE (formatted with U+180E)",
+    "fail/upstream_line_u2000.sls": "salt-lint tests/unit/TestNoIrregularSpacesRule.py LINE (formatted with U+2000)",
+    "fail/upstream_line_u2001.sls": "salt-lint tests/unit/TestNoIrregularSpacesRule.py LINE (formatted with U+2001)",
+    "fail/upstream_line_u2002.sls": "salt-lint tests/unit/TestNoIrregularSpacesRule.py LINE (formatted with U+2002)",
+    "fail/upstream_line_u2003.sls": "salt-lint tests/unit/TestNoIrregularSpacesRule.py LINE (formatted with U+2003)",
+    "fail/upstream_line_u2004.sls": "salt-lint tests/unit/TestNoIrregularSpacesRule.py LINE (formatted with U+2004)",
+    "fail/upstream_line_u2005.sls": "salt-lint tests/unit/TestNoIrregularSpacesRule.py LINE (formatted with U+2005)",
+    "fail/upstream_line_u2006.sls": "salt-lint tests/unit/TestNoIrregularSpacesRule.py LINE (formatted with U+2006)",
+    "fail/upstream_line_u2007.sls": "salt-lint tests/unit/TestNoIrregularSpacesRule.py LINE (formatted with U+2007)",
+    "fail/upstream_line_u2008.sls": "salt-lint tests/unit/TestNoIrregularSpacesRule.py LINE (formatted with U+2008)",
+    "fail/upstream_line_u2009.sls": "salt-lint tests/unit/TestNoIrregularSpacesRule.py LINE (formatted with U+2009)",
+    "fail/upstream_line_u200a.sls": "salt-lint tests/unit/TestNoIrregularSpacesRule.py LINE (formatted with U+200A)",
+    "fail/upstream_line_u200b.sls": "salt-lint tests/unit/TestNoIrregularSpacesRule.py LINE (formatted with U+200B)",
+    "fail/upstream_line_u2028.sls": "salt-lint tests/unit/TestNoIrregularSpacesRule.py LINE (formatted with U+2028)",
+    "fail/upstream_line_u2029.sls": "salt-lint tests/unit/TestNoIrregularSpacesRule.py LINE (formatted with U+2029)",
+    "fail/upstream_line_u202f.sls": "salt-lint tests/unit/TestNoIrregularSpacesRule.py LINE (formatted with U+202F)",
+    "fail/upstream_line_u205f.sls": "salt-lint tests/unit/TestNoIrregularSpacesRule.py LINE (formatted with U+205F)",
+    "fail/upstream_line_u3000.sls": "salt-lint tests/unit/TestNoIrregularSpacesRule.py LINE (formatted with U+3000)",
+    "fail/upstream_line_ufeff.sls": "salt-lint tests/unit/TestNoIrregularSpacesRule.py LINE (formatted with U+FEFF)",
+    "pass/upstream_line_space.sls": "salt-lint tests/unit/TestNoIrregularSpacesRule.py LINE (formatted with U+0020)"
+  }
+}

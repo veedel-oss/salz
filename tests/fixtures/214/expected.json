@@ -1,0 +1,31 @@
+{
+  "rule": "214",
+  "findings": [
+    {
+      "file": "fail/a.b.sls",
+      "line": 1,
+      "rule": "214"
+    },
+    {
+      "file": "fail/many.dots.here.sls",
+      "line": 1,
+      "rule": "214"
+    },
+    {
+      "file": "fail/test-extension-failure.extra.sls",
+      "line": 1,
+      "rule": "214"
+    }
+  ],
+  "upstream_diverges": [],
+  "origin": {
+    "fail/a.b.sls": "salz (own edge case)",
+    "fail/many.dots.here.sls": "salz (own edge case)",
+    "fail/test-extension-failure.extra.sls": "salt-lint tests/test-extension-failure.extra.sls",
+    "pass/a.b.jinja": "salz (own edge case)",
+    "pass/init.sls": "salz (own edge case)",
+    "pass/test-extension-failure": "salt-lint tests/test-extension-failure",
+    "pass/test-extension-failure.extra.jinja": "salt-lint tests/unit/test-extension-failure.extra.jinja",
+    "pass/test-extension-success.sls": "salt-lint tests/test-extension-success.sls"
+  }
+}

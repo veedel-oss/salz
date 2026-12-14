@@ -1,0 +1,33 @@
+{
+  "rule": "203",
+  "findings": [
+    {
+      "file": "fail/tab_in_value.sls",
+      "line": 3,
+      "rule": "203"
+    },
+    {
+      "file": "fail/upstream_line_mixed_tab_space.sls",
+      "line": 4,
+      "rule": "203"
+    },
+    {
+      "file": "fail/upstream_line_with_tabs.sls",
+      "line": 3,
+      "rule": "203"
+    },
+    {
+      "file": "fail/upstream_line_with_tabs.sls",
+      "line": 4,
+      "rule": "203"
+    }
+  ],
+  "upstream_diverges": [],
+  "origin": {
+    "fail/tab_in_value.sls": "salz (own edge case)",
+    "fail/upstream_line_mixed_tab_space.sls": "salt-lint tests/unit/TestNoTabsRule.py LINE_MIXED_TAB_SPACE",
+    "fail/upstream_line_with_tabs.sls": "salt-lint tests/unit/TestNoTabsRule.py LINE_WITH_TABS",
+    "pass/tab_in_jinja_file.jinja": "salz (own edge case)",
+    "pass/upstream_line_with_spaces.sls": "salt-lint tests/unit/TestNoTabsRule.py LINE_WITH_SPACES"
+  }
+}
