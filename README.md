@@ -1,6 +1,196 @@
 # salz
 
-A fast linter for SaltStack state files, written in Rust. Work in progress.
+A fast linter for [SaltStack](https://saltproject.io/) state files, written in
+Rust and shipped as a single static binary.
+
+salz is an independent successor to
+[salt-lint](https://github.com/warpnet/salt-lint). It uses the same rule IDs,
+reads salt-lint's `.salt-lint` configuration, and fixes several of salt-lint's
+false positives and misses (see [Differences from salt-lint](#differences-from-salt-lint)).
+
+## Installation
+
+**Release binary** (Linux x86_64 and aarch64, statically linked): download
+`salz-<target>.tar.gz` from the
+[releases page](https://github.com/veedel-oss/salz/releases), unpack it and put
+`salz` on your `PATH`.
+
+**From source** (needs a Rust toolchain):
+
+```sh
+cargo install --git https://github.com/veedel-oss/salz salz
+```
+
+## Usage
+
+```sh
+salz check                      # lint the current directory, recursively
+salz check states/ top.sls      # directories and files
+salz check 'states/**/*.sls'    # glob patterns (quoted, expanded by salz)
+cat init.sls | salz check -     # standard input
+salz check --select jinja,204   # only these rules (IDs or tags)
+salz check --ignore 204         # skip rules
+salz check --output-format json
+salz rule 206                   # documentation of one rule
+salz rule --all                 # all rules
+salz tag                        # tags and their rules
+```
+
+Directories are searched for `*.sls`, `*.jinja`, `*.jinja2` and `*.j2` files.
+Hidden files and anything matched by `.gitignore` are skipped. Files named
+explicitly are linted whatever their extension.
+
+Text output:
+
+```
+states/web.sls:12: 206 [LOW] Jinja variables should have spaces before and after: '{{ var_name }}'
+Found 1 problem.
+```
+
+`--output-format json` prints an array with salt-lint's keys, so existing
+integrations keep working: `id`, `message`, `filename`, `linenumber`, `line`,
+`severity`.
+
+| Option | Meaning |
+|---|---|
+| `-t`, `--select <IDS/TAGS>` | Run only these rules; replaces the configured selection |
+| `-x`, `--ignore <IDS/TAGS>` | Skip these rules; adds to the configuration |
+| `--exclude <PATTERN>` | Skip files matching gitignore-style patterns (relative to the working directory) |
+| `--config <FILE>` | Use this `salz.toml` or `.salt-lint` instead of searching for one |
+| `--isolated` | Ignore all configuration files |
+| `--stdin-filename <PATH>` | File name for input read from stdin (file type, file-name rules, ignores) |
+| `--output-format text\|json` | Output format (default `text`) |
+| `-v`, `-q`, `--no-color` | More output, no summary line, no colours (`NO_COLOR` is honoured too) |
+
+Standard input is only read for the path `-` or with `--stdin-filename`.
+
+**Exit codes:** `0` no problems, `1` problems found, `2` error (invalid
+configuration, unknown rule, unreadable file, path that matches nothing). On
+an error, the remaining files are still linted.
+
+### Suppressing findings
+
+Add a `# noqa` comment to the line:
+
+```yaml
+/tmp/testfile:
+  file.managed:
+    - source: salt://{{unspaced_var}}/example  # noqa: 206
+    - user: {{root}}  # noqa
+```
+
+`# noqa: 204 206`, `# noqa 204` and `# noqa:204` suppress the listed rules; a
+bare `# noqa` suppresses every rule on that line. The file-name rules 205 and
+214 cannot be suppressed this way; use `ignore` or `per_file_ignores` instead.
+
+## Configuration
+
+salz looks for `salz.toml` or `.salt-lint` in the working directory and its
+parents, and stops at the root of the git repository. If one directory has
+both, `salz.toml` wins. Patterns are gitignore-style and relative to the
+directory of the configuration file.
+
+```toml
+# salz.toml
+exclude = ["vendor/", "legacy/**/*.sls"]  # files to skip
+select = ["formatting", "906"]            # rule IDs or tags; default: all rules
+ignore = ["204"]                          # rule IDs or tags to skip
+verbosity = 0
+
+[per_file_ignores]
+"legacy/*.sls" = ["206", "jinja"]
+```
+
+Unknown keys are an error.
+
+### `.salt-lint` compatibility
+
+An existing `.salt-lint` is read as is:
+
+| `.salt-lint` | salz |
+|---|---|
+| `tags` | `select` |
+| `skip_list` (entries may be comma-separated) | `ignore` |
+| `exclude_paths` | `exclude` |
+| `rules: {<id-or-tag>: {ignore: <patterns>}}` | `per_file_ignores` |
+| `verbosity` | `verbosity` |
+| `json`, `severity`, `codeclimate` | ignored with a warning; use `--output-format` |
+| `rulesdir`, `use_default_rules` | error: salz has no plugin system |
+
+## pre-commit
+
+```yaml
+repos:
+  - repo: https://github.com/veedel-oss/salz
+    rev: v0.1.0
+    hooks:
+      - id: salz
+```
+
+The hook runs `salz check` on staged `.sls` and Jinja files. `salz` must be
+installed and on your `PATH`.
+
+## Rules
+
+<!-- rules:start -->
+| ID | Description | Tags | Severity | Files |
+|---|---|---|---|---|
+| 201 | Trailing whitespace | formatting | INFO | all |
+| 202 | Jinja statement should have spaces before and after: '{% statement %}' | formatting, jinja | LOW | sls, jinja |
+| 203 | Most files should not contain tabs | formatting | LOW | sls |
+| 204 | Lines should be no longer than 160 chars | formatting | VERY_LOW | all |
+| 205 | Use ".sls" as a Salt State file extension | formatting | MEDIUM | all |
+| 206 | Jinja variables should have spaces before and after: '{{ var_name }}' | formatting, jinja | LOW | sls, jinja |
+| 207 | File modes should always be encapsulated in quotation marks | formatting | HIGH | sls |
+| 208 | File modes should always contain a leading zero | formatting | LOW | sls |
+| 209 | Jinja comment should have spaces before and after: '{# comment #}' | formatting, jinja | LOW | sls, jinja |
+| 210 | Numbers that start with '0' should always be encapsulated in quotation marks | formatting | HIGH | sls |
+| 211 | pillar.get or grains.get should be formatted differently | formatting, jinja | HIGH | sls, jinja |
+| 212 | Most files should not contain irregular spaces | formatting | LOW | all |
+| 213 | SaltStack recommends using cmd.run together with onchanges, rather than cmd.wait | formatting | LOW | sls |
+| 214 | SLS file with a period in the name (besides the suffix period) can not be referenced | formatting | HIGH | sls |
+| 216 | "onchange" looks like a typo. Did you mean "onchanges"? | formatting | LOW | sls |
+| 217 | "requires" looks like a typo. Did you mean "require"? | formatting | LOW | sls |
+| 219 | Nested dictionaries (in context or defaults) should be over-indented | formatting | HIGH | sls |
+| 901 | Using the quiet argument with cmd.run is deprecated. Use output_loglevel: quiet | deprecation | HIGH | sls |
+| 902 | State 'elasticsearch_index.absent' is deprecated since SaltStack version '2017.7.0' | deprecation | HIGH | sls |
+| 903 | State 'virt.reverted' is deprecated since SaltStack version '2016.3.0' | deprecation | HIGH | sls |
+| 904 | State 'virt.saved' is deprecated since SaltStack version '2016.3.0' | deprecation | HIGH | sls |
+| 905 | State 'virt.unpowered' is deprecated since SaltStack version '2016.3.0' | deprecation | HIGH | sls |
+| 906 | State 'docker.absent' is deprecated since SaltStack version '2017.7.0' | deprecation | HIGH | sls |
+| 907 | State 'docker.image_absent' is deprecated since SaltStack version '2017.7.0' | deprecation | HIGH | sls |
+| 908 | State 'docker.image_present' is deprecated since SaltStack version '2017.7.0' | deprecation | HIGH | sls |
+| 909 | State 'docker.mod_watch' is deprecated since SaltStack version '2017.7.0' | deprecation | HIGH | sls |
+| 910 | State 'docker.network_absent' is deprecated since SaltStack version '2017.7.0' | deprecation | HIGH | sls |
+| 911 | State 'docker.network_present' is deprecated since SaltStack version '2017.7.0' | deprecation | HIGH | sls |
+| 912 | State 'docker.running' is deprecated since SaltStack version '2017.7.0' | deprecation | HIGH | sls |
+| 913 | State 'docker.stopped' is deprecated since SaltStack version '2017.7.0' | deprecation | HIGH | sls |
+| 914 | State 'docker.volume_absent' is deprecated since SaltStack version '2017.7.0' | deprecation | HIGH | sls |
+| 915 | State 'docker.volume_present' is deprecated since SaltStack version '2017.7.0' | deprecation | HIGH | sls |
+<!-- rules:end -->
+
+Run `salz rule <ID>` for details. The exact detection logic of every rule is
+documented in [docs/rules.md](docs/rules.md).
+
+### Differences from salt-lint
+
+salz fixes these salt-lint problems on purpose (details and test cases in
+[docs/rules.md](docs/rules.md#discrepancies-declared-divergences)):
+
+- Code between two `{% raw %}` blocks is checked (salt-lint skips everything
+  from the first `{% raw %}` to the last `{% endraw %}`).
+- State rules (213, 901, 902–915) find states in any indentation style, not only
+  with two spaces, and `cmd.wait` without a colon.
+- 211 also finds `{{pillar.get[...]}}` without a space and the same mistake in
+  `{% ... %}` statements.
+- 901 reports the `- quiet` line itself.
+- 205 does not ask Jinja templates (`.jinja`, `.jinja2`, `.j2`) to use `.sls`.
+- A bare `# noqa` suppresses all rules on the line; `# noqa:206` works without a space.
+- An unquoted numeric rule ID in `tags` (`tags: [206]`) selects that rule.
+
+Also different by design: exit code `1` (not `2`) for findings, stdin only on
+request, recursive directory search, and gitignore-style patterns instead of
+prefix matching for `exclude_paths`.
 
 ## License
 

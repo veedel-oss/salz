@@ -1,0 +1,8 @@
+- id: salz
+  name: salz
+  description: Lint SaltStack state and Jinja files with salz
+  entry: salz check
+  # salz must be installed and on PATH (release binary or `cargo install`).
+  # `system` is accepted by every pre-commit version (4.x calls it `unsupported`).
+  language: system
+  files: \.(sls|jinja|jinja2|j2)$
