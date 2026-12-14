@@ -1,0 +1,2 @@
+# Fixture bytes are test input: keep line endings and whitespace exactly as committed.
+tests/fixtures/** -text
