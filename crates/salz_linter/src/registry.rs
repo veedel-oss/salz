@@ -8,6 +8,7 @@ static RULES: &[Rule] = &[
     rules::jinja::STATEMENT_SPACES,
     rules::whitespace::NO_TABS,
     rules::whitespace::LINE_TOO_LONG,
+    rules::paths::SLS_EXTENSION,
     rules::jinja::VARIABLE_SPACES,
     rules::modes::MODE_QUOTATION,
     rules::modes::MODE_LEADING_ZERO,
@@ -15,6 +16,7 @@ static RULES: &[Rule] = &[
     rules::modes::OCTAL_VALUE,
     rules::jinja::PILLAR_GRAINS_GET,
     rules::whitespace::IRREGULAR_SPACES,
+    rules::paths::SLS_FILE_NAME,
     rules::typos::ONCHANGES_TYPO,
     rules::typos::REQUIRE_TYPO,
 ];

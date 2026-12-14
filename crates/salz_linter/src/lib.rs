@@ -143,6 +143,19 @@ mod tests {
     }
 
     #[test]
+    fn path_rule_on_empty_file() {
+        let found = lint(Path::new("state.yml"), "", &[rule("205")]);
+        assert_eq!(lines_of(&found), [(1, "205")]);
+        assert_eq!(found[0].source_line, "");
+    }
+
+    #[test]
+    fn path_rule_ignores_noqa() {
+        let found = lint(Path::new("a.b.sls"), "a: 1  # noqa\n", &[rule("214")]);
+        assert_eq!(lines_of(&found), [(1, "214")]);
+    }
+
+    #[test]
     fn very_long_line_is_fast() {
         let text = format!("a: {}\n", "x{{y".repeat(2_500_000));
         let start = std::time::Instant::now();

@@ -2,5 +2,6 @@
 
 pub(crate) mod jinja;
 pub(crate) mod modes;
+pub(crate) mod paths;
 pub(crate) mod typos;
 pub(crate) mod whitespace;
