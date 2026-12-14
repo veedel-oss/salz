@@ -1,0 +1,56 @@
+{
+  "rule": "216",
+  "findings": [
+    {
+      "file": "fail/upstream_bad_onchanges_line.sls",
+      "line": 8,
+      "rule": "216"
+    },
+    {
+      "file": "fail/upstream_bad_onchanges_line.sls",
+      "line": 10,
+      "rule": "216"
+    },
+    {
+      "file": "fail/upstream_bad_onchanges_line.sls",
+      "line": 12,
+      "rule": "216"
+    },
+    {
+      "file": "fail/upstream_bad_onchanges_line.sls",
+      "line": 15,
+      "rule": "216"
+    },
+    {
+      "file": "fail/upstream_bad_onchanges_line.sls",
+      "line": 17,
+      "rule": "216"
+    },
+    {
+      "file": "fail/upstream_bad_onchanges_line.sls",
+      "line": 19,
+      "rule": "216"
+    },
+    {
+      "file": "fail/upstream_bad_onchanges_line.sls",
+      "line": 22,
+      "rule": "216"
+    },
+    {
+      "file": "fail/upstream_bad_onchanges_line.sls",
+      "line": 24,
+      "rule": "216"
+    },
+    {
+      "file": "fail/upstream_bad_onchanges_line.sls",
+      "line": 26,
+      "rule": "216"
+    }
+  ],
+  "upstream_diverges": [],
+  "origin": {
+    "fail/upstream_bad_onchanges_line.sls": "salt-lint tests/unit/TestTypoOnchangesRule.py BAD_ONCHANGES_LINE",
+    "pass/typo_in_jinja_file.jinja": "salz (own edge case)",
+    "pass/upstream_good_onchanges_line.sls": "salt-lint tests/unit/TestTypoOnchangesRule.py GOOD_ONCHANGES_LINE"
+  }
+}

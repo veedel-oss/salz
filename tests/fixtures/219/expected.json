@@ -1,0 +1,37 @@
+{
+  "rule": "219",
+  "findings": [
+    {
+      "file": "fail/four_space_style_under_indented.sls",
+      "line": 6,
+      "rule": "219"
+    },
+    {
+      "file": "fail/upstream_bad_nested_dict_state.sls",
+      "line": 7,
+      "rule": "219"
+    },
+    {
+      "file": "fail/upstream_bad_nested_dict_state.sls",
+      "line": 19,
+      "rule": "219"
+    },
+    {
+      "file": "fail/upstream_bad_nested_dict_state.sls",
+      "line": 27,
+      "rule": "219"
+    },
+    {
+      "file": "fail/upstream_bad_nested_dict_state.sls",
+      "line": 29,
+      "rule": "219"
+    }
+  ],
+  "upstream_diverges": [],
+  "origin": {
+    "fail/four_space_style_under_indented.sls": "salz (own edge case)",
+    "fail/upstream_bad_nested_dict_state.sls": "salt-lint tests/unit/TestNestedDictRule.py BAD_NESTED_DICT_STATE",
+    "pass/four_space_style.sls": "salz (own edge case)",
+    "pass/upstream_good_nested_dict_state.sls": "salt-lint tests/unit/TestNestedDictRule.py GOOD_NESTED_DICT_STATE"
+  }
+}

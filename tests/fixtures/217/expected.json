@@ -1,0 +1,26 @@
+{
+  "rule": "217",
+  "findings": [
+    {
+      "file": "fail/upstream_bad_require_line.sls",
+      "line": 8,
+      "rule": "217"
+    },
+    {
+      "file": "fail/upstream_bad_require_line.sls",
+      "line": 10,
+      "rule": "217"
+    },
+    {
+      "file": "fail/upstream_bad_require_line.sls",
+      "line": 12,
+      "rule": "217"
+    }
+  ],
+  "upstream_diverges": [],
+  "origin": {
+    "fail/upstream_bad_require_line.sls": "salt-lint tests/unit/TestTypoRequireRule.py BAD_REQUIRE_LINE",
+    "pass/typo_in_jinja_file.jinja": "salz (own edge case)",
+    "pass/upstream_good_require_line.sls": "salt-lint tests/unit/TestTypoRequireRule.py GOOD_REQUIRE_LINE"
+  }
+}
