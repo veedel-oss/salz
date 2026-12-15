@@ -474,6 +474,39 @@ mod tests {
         );
     }
 
+    fn ids(source: &str) -> Vec<String> {
+        states(source).into_iter().map(|s| s.id).collect()
+    }
+
+    #[test]
+    fn yaml_and_json_filters_accept_options() {
+        let src = "{% set d = {'a': 1} %}\
+                   {{ 'x' if d | yaml(False) else 'y' }}{{ 'z' if d | json(sort_keys=False) else 'w' }}:\n  \
+                   pkg.installed: []\n";
+        assert_eq!(ids(src), ["xz"]);
+    }
+
+    #[test]
+    fn default_filter_boolean_keyword() {
+        let src = "{{ '' | default('web', boolean=True) }}-{{ '' | default('db') }}x:\n  pkg.installed: []\n";
+        assert_eq!(ids(src), ["web-x"]);
+    }
+
+    #[test]
+    fn salt_getters_default_to_empty_string() {
+        let src = "{{ salt['config.get']('x') | length }}-{{ salt['pillar.get']('y') ~ 'a' }}\
+                   {{ salt['grains.get']('nope') ~ 'b' }}:\n  pkg.installed: []\n";
+        assert_eq!(ids(src), ["0-ab"]);
+    }
+
+    #[test]
+    fn callable_test() {
+        let src = "{{ 'c' if salt['status.time'] is callable else 'n' }}\
+                   {{ 'c' if 1 is callable else 'n' }}{{ 'c' if {} is callable else 'n' }}:\n  \
+                   pkg.installed: []\n";
+        assert_eq!(ids(src), ["cnn"]);
+    }
+
     #[test]
     fn version_grains_follow_configured_version() {
         let src = "{% if grains['saltversioninfo'] >= [3008] %}\n\

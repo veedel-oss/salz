@@ -24,6 +24,11 @@ const DEFAULT_RETURNING: &[&str] = &[
 /// The default of a `get(key, default)` call: second positional argument or
 /// `default=` keyword, else none.
 pub(crate) fn default_arg(args: &[Value]) -> Value {
+    default_arg_or(args, Value::from(()))
+}
+
+/// As [`default_arg`], with `fallback` when no default is given.
+fn default_arg_or(args: &[Value], fallback: Value) -> Value {
     if let Some(default) = args.iter().filter(|a| !a.is_kwargs()).nth(1) {
         return default.clone();
     }
@@ -31,7 +36,7 @@ pub(crate) fn default_arg(args: &[Value]) -> Value {
         .filter(|a| a.is_kwargs())
         .filter_map(|kw| kw.get_attr("default").ok())
         .find(|v| !v.is_undefined())
-        .unwrap_or(Value::from(()))
+        .unwrap_or(fallback)
 }
 
 /// `pillar`, `grains`, `opts`: a fixed mapping (usually empty) with
@@ -54,12 +59,12 @@ impl Data {
         ]))
     }
 
-    /// `.get(key, default)`: the value, else the default.
-    fn get(&self, args: &[Value]) -> Value {
+    /// `.get(key, default)`: the value, else the default, else `fallback`.
+    fn get(&self, args: &[Value], fallback: Value) -> Value {
         let key = args.iter().find(|a| !a.is_kwargs()).and_then(Value::as_str);
         match key.and_then(|k| self.0.get(k)) {
             Some(v) => v.clone(),
-            None => default_arg(args),
+            None => default_arg_or(args, fallback),
         }
     }
 }
@@ -84,7 +89,7 @@ impl Object for Data {
         args: &[Value],
     ) -> Result<Value, Error> {
         match method {
-            "get" => Ok(self.get(args)),
+            "get" => Ok(self.get(args, Value::from(()))),
             _ => Err(Error::from(ErrorKind::UnknownMethod)),
         }
     }
@@ -153,10 +158,12 @@ impl Object for SaltFunction {
     }
 
     fn call(self: &Arc<Self>, _state: &mut State<'_, '_>, args: &[Value]) -> Result<Value, Error> {
+        // Salt's getter functions default to '' (dict.get on `pillar`, `grains`
+        // gives none).
         if self.name == "grains.get" {
-            Ok(self.grains.get(args))
+            Ok(self.grains.get(args, Value::from("")))
         } else if DEFAULT_RETURNING.contains(&self.name.as_str()) {
-            Ok(default_arg(args))
+            Ok(default_arg_or(args, Value::from("")))
         } else {
             Ok(Value::UNDEFINED)
         }

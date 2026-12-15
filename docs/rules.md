@@ -100,14 +100,18 @@ declaration is checked:
   `saltversioninfo` of the configured version (`"3008.6"`, `[3008, 6]`);
   `.get(key, default)` and
   `salt['pillar.get'|'grains.get'|'config.get'|'config.option'|'defaults.get']`
-  return the default; other `salt[...]` calls return undefined; undefined
+  return the default (for the `salt[...]` functions `''` when none is given,
+  as in Salt; `.get` on `pillar`/`grains` gives none, as `dict.get`); other `salt[...]` calls return undefined; undefined
   values chain (`grains.os.family` is undefined, not an error), also
   through methods (`undefined.items()` is undefined, `undefined.get(k, d)` is
   `d`). Python's `dict`/`list`/`str` methods work; the mutating `update`,
   `append`, `extend` and `insert` do nothing and `setdefault` returns the
   existing value or the default, because minijinja values are immutable. Salt's Jinja
   filters pass their input through, its tests are false, its globals are
-  undefined, except `load_yaml`, `load_json`, `yaml`, `json` and `odict`.
+  undefined, except `load_yaml`, `load_json`, `yaml`, `json` (options such
+  as `yaml(False)` or `json(sort_keys=False)` accepted) and `odict`. Jinja's
+  `default` filter takes its keywords (`default(x, boolean=True)`) and the
+  `callable` test is true for functions and `salt[...]` entries.
   Templates load from the `file_roots` directories, in order (default: the
   configuration file's directory), and only from inside them; missing ones
   are empty. A linted file is named (`sls`, `tpldir`, `./` imports) after
@@ -124,6 +128,9 @@ declaration is checked:
   from the top), the first `module.function` line, else the short form's
   `module:` line (for 302 its `- function` line), else the ID line, else
   line 1. `# noqa` applies to that line; one finding per line and rule.
+- Top files (`top.sls`, or a name ending in `_top.sls` or `-top.sls`) get no
+  301/302 checks: they map targets to SLS names, which would read as
+  short-form states.
 - A file that cannot be rendered produces no 301/302 finding and no error;
   `-v` prints the reason. The other rules are unaffected.
 

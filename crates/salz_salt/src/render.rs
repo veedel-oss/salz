@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use std::path::{Component, Path, PathBuf};
 use std::sync::{Arc, OnceLock};
 
-use minijinja::value::{Rest, Serde, Value};
+use minijinja::value::{Kwargs, ObjectRepr, Rest, Serde, Value};
 use minijinja::{AutoEscape, Environment, Error, ErrorKind, UndefinedBehavior};
 
 use crate::stubs::{Data, SaltFunctions};
@@ -193,8 +193,21 @@ fn build_environment(file_roots: &[PathBuf], version: SaltVersion) -> Environmen
 
     env.add_filter("load_yaml", |s: String| parse(&s, "yaml"));
     env.add_filter("load_json", |s: String| parse(&s, "json"));
-    env.add_filter("yaml", to_json_text);
-    env.add_filter("json", to_json_text);
+    // Salt's yaml/json filters take options (`yaml(False)`,
+    // `json(sort_keys=False)`); the text only feeds further rendering.
+    env.add_filter(
+        "yaml",
+        |v: Value, _flow: Option<Value>, _options: Kwargs| to_json_text(v),
+    );
+    env.add_filter(
+        "json",
+        |v: Value, _indent: Option<Value>, _options: Kwargs| to_json_text(v),
+    );
+    env.add_filter("default", jinja_default);
+    env.add_test("callable", |v: Value| {
+        v.as_object()
+            .is_some_and(|o| matches!(o.repr(), ObjectRepr::Plain))
+    });
     env.add_filter("salz_parse", salz_parse);
     env.add_function("odict", |_args: Rest<Value>| {
         Value::from(BTreeMap::<String, Value>::new())
@@ -235,6 +248,33 @@ fn parse(text: &str, kind: &str) -> Result<Value, Error> {
 
 fn invalid(message: String) -> Error {
     Error::new(ErrorKind::InvalidOperation, message)
+}
+
+/// Jinja's `default(default_value='', boolean=False)`, keywords included
+/// (minijinja's takes positional arguments only).
+fn jinja_default(
+    value: Value,
+    default_value: Option<Value>,
+    boolean: Option<Value>,
+    kwargs: Kwargs,
+) -> Result<Value, Error> {
+    let fallback = match default_value {
+        Some(v) => v,
+        None => kwargs
+            .get::<Option<Value>>("default_value")?
+            .unwrap_or_else(|| Value::from("")),
+    };
+    let boolean = match boolean {
+        Some(v) => Some(v),
+        None => kwargs.get::<Option<Value>>("boolean")?,
+    }
+    .is_some_and(|v| v.is_true());
+    kwargs.assert_all_used()?;
+    Ok(if value.is_undefined() || (boolean && !value.is_true()) {
+        fallback
+    } else {
+        value
+    })
 }
 
 fn to_json_text(value: Value) -> Result<Value, Error> {
