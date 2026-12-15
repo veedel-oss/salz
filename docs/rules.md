@@ -106,7 +106,8 @@ declaration is checked:
   through methods (`undefined.items()` is undefined, `undefined.get(k, d)` is
   `d`). Python's `dict`/`list`/`str` methods work; the mutating `update`,
   `append`, `extend` and `insert` do nothing and `setdefault` returns the
-  existing value or the default, because minijinja values are immutable. Salt's Jinja
+  existing value or the default, because minijinja values are immutable;
+  `str.format` formats undefined arguments as empty text. Salt's Jinja
   filters pass their input through, its tests are false, its globals are
   undefined, except `load_yaml`, `load_json`, `yaml`, `json` (options such
   as `yaml(False)` or `json(sort_keys=False)` accepted), `traverse` (a

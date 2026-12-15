@@ -201,6 +201,20 @@ pub(crate) fn unknown_method(
                 _ => args.get(1).cloned().unwrap_or(Value::from(())),
             })
         }
+        // Undefined arguments (data salz does not have) format as ''.
+        (ValueKind::String, "format") if args.iter().any(Value::is_undefined) => {
+            let args: Vec<Value> = args
+                .iter()
+                .map(|a| {
+                    if a.is_undefined() {
+                        Value::from("")
+                    } else {
+                        a.clone()
+                    }
+                })
+                .collect();
+            minijinja_contrib::pycompat::unknown_method_callback(state, value, method, &args)
+        }
         _ => minijinja_contrib::pycompat::unknown_method_callback(state, value, method, args),
     }
 }

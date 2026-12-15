@@ -523,6 +523,13 @@ mod tests {
     }
 
     #[test]
+    fn format_with_undefined_arguments() {
+        let src = "{% set d = {} %}{{ '{0}web{1}'.format(d.cmd, d.dir) }}{{ 'x{}'.format(d.a) }}:\n  \
+                   pkg.installed: []\n";
+        assert_eq!(ids(src), ["webx"]);
+    }
+
+    #[test]
     fn callable_test() {
         let src = "{{ 'c' if salt['status.time'] is callable else 'n' }}\
                    {{ 'c' if 1 is callable else 'n' }}{{ 'c' if {} is callable else 'n' }}:\n  \
