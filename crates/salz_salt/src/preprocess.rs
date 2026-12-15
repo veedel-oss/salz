@@ -47,8 +47,11 @@ static SALT_TAG: LazyLock<Regex> = LazyLock::new(|| {
     .unwrap()
 });
 
-static IMPORT_BODY: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"(?s)^\s*(.+?)\s+as\s+(\w+)\s*$").unwrap());
+static IMPORT_BODY: LazyLock<Regex> = LazyLock::new(|| {
+    // `with context` / `without context` are accepted by Salt; an include
+    // always sees the context.
+    Regex::new(r"(?s)^\s*(.+?)\s+as\s+(\w+)(?:\s+with(?:out)?\s+context)?\s*$").unwrap()
+});
 
 static LOAD_BODY: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?s)^\s*as\s+(\w+)\s*$").unwrap());
@@ -189,6 +192,16 @@ mod tests {
             rewrite_salt_tags("{%import_text 'motd.txt' as motd%}"),
             r#"{% set motd %}{% include 'motd.txt' %}{% endset %}"#
         );
+    }
+
+    #[test]
+    fn import_with_or_without_context() {
+        for suffix in ["with context", "without  context"] {
+            assert_eq!(
+                rewrite_salt_tags(&format!("{{% import_text 'm.txt' as m {suffix} %}}")),
+                "{% set m %}{% include 'm.txt' %}{% endset %}"
+            );
+        }
     }
 
     #[test]

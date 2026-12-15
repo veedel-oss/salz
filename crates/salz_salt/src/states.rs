@@ -50,7 +50,7 @@ pub fn extract_states(
         Renderer::Yaml => blank_shebang(source),
         Renderer::JinjaYaml => env
             .render(path, &rewrite_salt_tags(&blank_shebang(source)))
-            .map_err(|e| RenderError::Jinja(e.to_string()))?,
+            .map_err(|e| RenderError::Jinja(error_chain(&e)))?,
     };
     if rendered
         .lines()
@@ -66,6 +66,19 @@ pub fn extract_states(
 }
 
 /// The shebang line is a renderer directive, not template text.
+/// The error and its causes, outermost first: an error in an included
+/// template names the include, its source names the actual problem.
+fn error_chain(error: &dyn std::error::Error) -> String {
+    let mut text = error.to_string();
+    let mut cause = error.source();
+    while let Some(e) = cause {
+        text.push_str(": ");
+        text.push_str(&e.to_string());
+        cause = e.source();
+    }
+    text
+}
+
 fn blank_shebang(source: &str) -> String {
     if source.starts_with("#!") {
         match source.find('\n') {
@@ -432,6 +445,16 @@ mod tests {
             fx.states("a.sls", src).unwrap(),
             vec![state("web-a<b", "pkg", Some("installed"))]
         );
+    }
+
+    #[test]
+    fn nested_render_error_names_the_cause() {
+        let fx = Fixture::new();
+        fx.write("m.jinja", "ok\n{{ 'a' ~ 1 | no_such_filter }}\n");
+        let err = fx.states("a.sls", "{% include 'm.jinja' %}").unwrap_err();
+        let text = err.to_string();
+        assert!(text.contains("m.jinja"), "{text}");
+        assert!(text.contains("no_such_filter"), "{text}");
     }
 
     #[test]
