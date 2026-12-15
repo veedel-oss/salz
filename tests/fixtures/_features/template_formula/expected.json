@@ -1,0 +1,17 @@
+{
+  "description": "A template-formula layout (map.jinja with import_yaml, grains.filter_by, .get/.items on its undefined result, do .update/.append) still renders, so 301 sees the states.",
+  "findings": [
+    {
+      "file": "nginx/init.sls",
+      "line": 14,
+      "rule": "301"
+    }
+  ],
+  "upstream_diverges": [],
+  "origin": {
+    "nginx/defaults.yaml": "salz (final review: template-formula layout)",
+    "nginx/init.sls": "salz (final review: template-formula layout)",
+    "nginx/map.jinja": "salz (final review: template-formula layout)",
+    "salz.toml": "salz (own edge case)"
+  }
+}

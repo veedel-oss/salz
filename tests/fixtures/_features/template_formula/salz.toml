@@ -1,0 +1,2 @@
+salt_version = "3008"
+select = ["version"]

@@ -141,7 +141,7 @@ fn build_environment(root: &Path, version: SaltVersion) -> Environment<'static> 
     env.set_auto_escape_callback(|_| AutoEscape::None);
     env.set_fuel(Some(FUEL));
     env.set_recursion_limit(RECURSION_LIMIT);
-    env.set_unknown_method_callback(minijinja_contrib::pycompat::unknown_method_callback);
+    env.set_unknown_method_callback(crate::stubs::unknown_method);
 
     let canonical_root = root.canonicalize().ok();
     env.set_loader(move |name| {

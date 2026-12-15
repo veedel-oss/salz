@@ -403,6 +403,27 @@ mod tests {
     }
 
     #[test]
+    fn methods_on_undefined_values_chain() {
+        let src = "{% set os = salt['grains.filter_by']({'Debian': {'pkg': 'n'}}) %}\
+                   {% for k, v in os.items() %}{{ k }}:\n  bad.state: []\n{% endfor %}\
+                   {{ os.get('pkg', 'nginx') }}{{ os.keys() }}:\n  pkg.installed: []\n";
+        assert_eq!(states(src), vec![state("nginx", "pkg", Some("installed"))]);
+    }
+
+    #[test]
+    fn mutating_methods_are_no_ops() {
+        let src = "{% set d = {'pkg': 'nginx'} %}{% do d.update({'pkg': 'x'}) %}\
+                   {% set l = [] %}{% do l.append(1) %}{% do l.extend([2]) %}\
+                   {% do l.insert(0, 3) %}\
+                   {{ d.setdefault('pkg', 'apache') }}-{{ d.setdefault('svc', 'web') }}:\n  \
+                   pkg.installed: []\n";
+        assert_eq!(
+            states(src),
+            vec![state("nginx-web", "pkg", Some("installed"))]
+        );
+    }
+
+    #[test]
     fn imported_yaml_is_not_escaped() {
         let fx = Fixture::new();
         fx.write("d.yaml", "name: {{ 'web' }}-{{ 'a<b' }}\n");

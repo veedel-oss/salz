@@ -180,7 +180,10 @@ Whitespace-control markers (`{%-`, `-%}`) are preserved.
 
 - minijinja with `loop_controls`; `UndefinedBehavior::Chainable`;
   minijinja-contrib's `pycompat` unknown-method callback, so `dict.items()`,
-  `str.split()` etc. work.
+  `str.split()` etc. work. (Amended after review: methods on undefined values
+  return undefined, `.get(k, d)` returns `d`; `update`, `append`, `extend`,
+  `insert` are no-ops and `setdefault` returns the existing value or the
+  default, so template-formula `map.jinja` files render.)
 - Loader: template names resolve against the project root (same root as
   `_states` discovery); `./` and `../` relative to the importing template.
   Missing template → empty template.

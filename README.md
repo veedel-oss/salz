@@ -171,6 +171,9 @@ the state. As a result:
 
 - states inside loops over pillar or grains data are not seen (no finding,
   never a wrong one);
+- `{% do x.update(…) %}`, `.append(…)`, `.extend(…)` and `.insert(…)` change
+  nothing (template values are read-only here), which in practice only
+  matters for pillar data, which is empty anyway;
 - files with another renderer (`#!py`, `#!pyobjects`, …) and files that do
   not render are skipped by these two rules only; `-v` says why.
 

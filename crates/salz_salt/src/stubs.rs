@@ -8,7 +8,7 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use minijinja::value::{Enumerator, Object, ObjectExt, ObjectRepr, Value};
+use minijinja::value::{Enumerator, Object, ObjectExt, ObjectRepr, Value, ValueKind};
 use minijinja::{Error, ErrorKind, State};
 
 /// Salt functions whose result salz can predict: they return their default
@@ -160,5 +160,35 @@ impl Object for SaltFunction {
         } else {
             Ok(Value::UNDEFINED)
         }
+    }
+}
+
+/// Methods minijinja lacks: Python's (minijinja-contrib `pycompat`), plus
+/// methods on undefined values chain (undefined; `.get` gives its default),
+/// and mutating methods do nothing, since minijinja values are immutable.
+pub(crate) fn unknown_method(
+    state: &mut State<'_, '_>,
+    value: &Value,
+    method: &str,
+    args: &[Value],
+) -> Result<Value, Error> {
+    if value.is_undefined() {
+        return Ok(match method {
+            "get" => default_arg(args),
+            _ => Value::UNDEFINED,
+        });
+    }
+    match (value.kind(), method) {
+        (ValueKind::Map, "update") | (ValueKind::Seq, "append" | "extend" | "insert") => {
+            Ok(Value::from(()))
+        }
+        (ValueKind::Map, "setdefault") => {
+            let existing = args.first().and_then(|k| value.get_item(k).ok());
+            Ok(match existing {
+                Some(v) if !v.is_undefined() => v,
+                _ => args.get(1).cloned().unwrap_or(Value::from(())),
+            })
+        }
+        _ => minijinja_contrib::pycompat::unknown_method_callback(state, value, method, args),
     }
 }

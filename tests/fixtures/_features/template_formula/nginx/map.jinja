@@ -1,0 +1,15 @@
+{#- Template-formula style map: defaults, per-OS values, pillar merge -#}
+{%- import_yaml tpldir ~ "/defaults.yaml" as defaults %}
+{%- set osmap = salt["grains.filter_by"]({
+      "Debian": {"pkg": "nginx-full"},
+      "RedHat": {"pkg": "nginx"},
+    }, grain="os_family") %}
+{%- set nginx = defaults.nginx %}
+{%- do nginx.update(osmap or {}) %}
+{%- do nginx.update(salt["pillar.get"]("nginx", {})) %}
+{%- set sites = [] %}
+{%- for site in salt["pillar.get"]("nginx:sites", ["default"]) %}
+{%-   do sites.append(site) %}
+{%- endfor %}
+{%- set pkg = osmap.get("pkg", nginx.pkg) %}
+{%- set options = osmap.items() %}

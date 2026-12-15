@@ -101,7 +101,11 @@ declaration is checked:
   `.get(key, default)` and
   `salt['pillar.get'|'grains.get'|'config.get'|'config.option'|'defaults.get']`
   return the default; other `salt[...]` calls return undefined; undefined
-  values chain (`grains.os.family` is undefined, not an error). Salt's Jinja
+  values chain (`grains.os.family` is undefined, not an error), also
+  through methods (`undefined.items()` is undefined, `undefined.get(k, d)` is
+  `d`). Python's `dict`/`list`/`str` methods work; the mutating `update`,
+  `append`, `extend` and `insert` do nothing and `setdefault` returns the
+  existing value or the default, because minijinja values are immutable. Salt's Jinja
   filters pass their input through, its tests are false, its globals are
   undefined, except `load_yaml`, `load_json`, `yaml`, `json` and `odict`.
   Templates load only from inside the project root (the configuration
