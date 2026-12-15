@@ -437,6 +437,19 @@ mod tests {
     }
 
     #[test]
+    fn imported_files_with_lone_carriage_returns() {
+        let fx = Fixture::new();
+        fx.write("d.yaml", "{%- set n = 'web' -%}\rname: {{ n }}\rkind: x\r");
+        fx.write("m.jinja", "{%- macro m() -%}\rok\r{%- endmacro -%}\r");
+        let src = "{% import_yaml 'd.yaml' as d %}{% from 'm.jinja' import m %}\n\
+                   {{ d.name }}-{{ d.kind }}-{{ m() }}:\n  pkg.installed: []\n";
+        assert_eq!(
+            fx.states("a.sls", src).unwrap(),
+            vec![state("web-x-ok", "pkg", Some("installed"))]
+        );
+    }
+
+    #[test]
     fn imported_yaml_is_not_escaped() {
         let fx = Fixture::new();
         fx.write("d.yaml", "name: {{ 'web' }}-{{ 'a<b' }}\n");
