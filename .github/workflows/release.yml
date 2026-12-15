@@ -2,7 +2,8 @@ name: Release
 
 # Organisation policy: GitHub-owned actions only, pinned to a full commit SHA.
 # Tags v* build and publish. A manual run, or a branch push that changes this
-# file, only builds (a dry run); path filters do not apply to tag pushes.
+# file, only builds (a dry run), even when dispatched on a tag; path filters do
+# not apply to tag pushes.
 
 on:
   push:
@@ -57,7 +58,7 @@ jobs:
   publish:
     name: Publish release
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
       contents: write
