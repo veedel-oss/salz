@@ -115,7 +115,12 @@ impl Resolver {
             .collect::<Result<_, ConfigError>>()?;
         let version = match version {
             Some(version) if version_rules_on => {
-                let excluded = |p: &Path| exclude.iter().any(|g| is_match(g, &absolute(p)));
+                let matchers = exclude.clone();
+                let excluded = move |p: &Path, is_dir: bool| {
+                    matchers
+                        .iter()
+                        .any(|g| is_match_entry(g, &absolute(p), is_dir))
+                };
                 Some(VersionContext::new(
                     version,
                     settings.extensions,
@@ -200,8 +205,14 @@ fn matcher(root: &Path, patterns: &[String]) -> Result<Gitignore, ConfigError> {
 /// Whether the absolute `path`, or a directory above it, matches. Paths
 /// outside the matcher's root never match.
 fn is_match(matcher: &Gitignore, path: &Path) -> bool {
+    is_match_entry(matcher, path, false)
+}
+
+/// Like [`is_match`], for an entry known to be a directory or not, so that
+/// directory-only patterns (`vendor/`) match the directory itself.
+fn is_match_entry(matcher: &Gitignore, path: &Path, is_dir: bool) -> bool {
     match path.strip_prefix(matcher.path()) {
-        Ok(rel) => matcher.matched_path_or_any_parents(rel, false).is_ignore(),
+        Ok(rel) => matcher.matched_path_or_any_parents(rel, is_dir).is_ignore(),
         Err(_) => false,
     }
 }
@@ -289,6 +300,22 @@ mod tests {
             r.version_context().unwrap().extensions,
             ["saltext.dockermod", "saltext-foo"]
         );
+    }
+
+    #[test]
+    fn excluded_states_dir_pattern_with_trailing_slash() {
+        let dir = tempfile::tempdir().unwrap();
+        let module = dir.path().join("vendor/_states/docker_container.py");
+        std::fs::create_dir_all(module.parent().unwrap()).unwrap();
+        std::fs::write(&module, "").unwrap();
+        let s = Settings {
+            root: dir.path().to_owned(),
+            exclude: strs(&["vendor/"]),
+            ..with_version("3008")
+        };
+        let r = Resolver::new(s, Overrides::default()).unwrap();
+        let custom = &r.version_context().unwrap().custom_modules;
+        assert!(!custom.contains("docker_container"), "{custom:?}");
     }
 
     #[test]

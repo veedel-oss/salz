@@ -12,22 +12,27 @@ static VIRTUALNAME: LazyLock<Regex> =
 
 /// Names of the state modules in `_states/*.py` below `root` (honouring
 /// `.gitignore` and `is_excluded`): `__virtualname__` if set, else the file
-/// stem.
+/// stem. `is_excluded(path, is_dir)` is asked about every entry; an excluded
+/// directory is not entered.
 pub fn discover_custom_modules(
     root: &Path,
-    is_excluded: impl Fn(&Path) -> bool,
+    is_excluded: impl Fn(&Path, bool) -> bool + Send + Sync + 'static,
 ) -> BTreeSet<String> {
     let mut found = BTreeSet::new();
     if !root.is_dir() {
         return found;
     }
-    for entry in WalkBuilder::new(root).require_git(false).build().flatten() {
+    let walker = WalkBuilder::new(root)
+        .require_git(false)
+        .filter_entry(move |e| !is_excluded(e.path(), e.file_type().is_some_and(|t| t.is_dir())))
+        .build();
+    for entry in walker.flatten() {
         let path = entry.path();
         let in_states_dir = path.parent().and_then(Path::file_name) == Some("_states".as_ref());
         let is_module = entry.file_type().is_some_and(|t| t.is_file())
             && path.extension() == Some("py".as_ref())
             && path.file_name() != Some("__init__.py".as_ref());
-        if !in_states_dir || !is_module || is_excluded(path) {
+        if !in_states_dir || !is_module {
             continue;
         }
         let text = std::fs::read_to_string(path).unwrap_or_default();
@@ -73,7 +78,7 @@ mod tests {
         write(dir.path(), "_states/__init__.py", "");
         write(dir.path(), "_states/notes.txt", "");
         write(dir.path(), "states/helper.py", "def present(name): pass\n");
-        let found = discover_custom_modules(dir.path(), |_| false);
+        let found = discover_custom_modules(dir.path(), |_, _| false);
         assert_eq!(found.iter().collect::<Vec<_>>(), ["mysvc", "plain"]);
     }
 
@@ -84,7 +89,7 @@ mod tests {
         write(dir.path(), "build/_states/ignored.py", "");
         write(dir.path(), "vendor/_states/excluded.py", "");
         write(dir.path(), "_states/kept.py", "");
-        let found = discover_custom_modules(dir.path(), |p| {
+        let found = discover_custom_modules(dir.path(), |p, _| {
             p.components().any(|c| c.as_os_str() == "vendor")
         });
         assert_eq!(found.iter().collect::<Vec<_>>(), ["kept"]);
@@ -92,6 +97,31 @@ mod tests {
 
     #[test]
     fn missing_root_is_empty() {
-        assert!(discover_custom_modules(Path::new("/nonexistent-salz-root"), |_| false).is_empty());
+        assert!(
+            discover_custom_modules(Path::new("/nonexistent-salz-root"), |_, _| false).is_empty()
+        );
+    }
+
+    #[test]
+    fn excluded_directories_are_not_walked() {
+        let dir = tempfile::tempdir().unwrap();
+        write(dir.path(), "vendor/deep/_states/x.py", "");
+        write(dir.path(), "_states/y.py", "");
+        let asked = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let record = asked.clone();
+        let found = discover_custom_modules(dir.path(), move |p, _| {
+            record.lock().unwrap().push(p.to_owned());
+            p.ends_with("vendor")
+        });
+        assert_eq!(found.iter().collect::<Vec<_>>(), ["y"]);
+        let vendor = dir.path().join("vendor");
+        let below: Vec<_> = asked
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|p| p.starts_with(&vendor) && **p != vendor)
+            .cloned()
+            .collect();
+        assert!(below.is_empty(), "{below:?}");
     }
 }
