@@ -183,6 +183,9 @@ Findings point at the line in the source that declares the state. As a result:
 - files with another renderer (`#!py`, `#!pyobjects`, …) and files that do
   not render are skipped by these two rules only; `-v` says why.
 
+How the checks fare on real code: [field test on eight public
+formulas](docs/field-test.md).
+
 ## pre-commit
 
 ```yaml

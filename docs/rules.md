@@ -86,8 +86,8 @@ configured (`salt_version` in `salz.toml`, or `--salt-version`).
 
 | ID | Short description | Tags | Severity | Files | Engine | Detection logic | Since |
 |---|---|---|---|---|---|---|---|
-| 301 | State module not available in this Salt version | version | HIGH | sls | states | The state's module is not in the configured version's data, not provided by a declared extension, not a custom `_states` module, **and** salz knows it from another supported version or from `extensions.toml`. Unknown modules are not reported. | unreleased |
-| 302 | Unknown function of a state module | version | HIGH | sls | states | The module is a Salt core module of the configured version (not overridden by a declared extension or custom module) and the function is not in its list. Suggests the one function within edit distance 2 closer than all others. | unreleased |
+| 301 | State module not available in this Salt version | version | HIGH | sls | states | The state's module is not in the configured version's data, not provided by a declared extension, not a custom `_states` module, **and** salz knows it from another supported version or from `extensions.toml`. Unknown modules are not reported. | salz 0.1.0 |
+| 302 | Unknown function of a state module | version | HIGH | sls | states | The module is a Salt core module of the configured version (not overridden by a declared extension or custom module) and the function is not in its list. Suggests the one function within edit distance 2 closer than all others. | salz 0.1.0 |
 
 **states** engine: the file is rendered and parsed, then every state
 declaration is checked:
