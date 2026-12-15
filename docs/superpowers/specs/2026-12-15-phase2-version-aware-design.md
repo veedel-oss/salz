@@ -123,8 +123,10 @@ Details:
 **302** fires when `m` is a core module of the configured version (and not
 overridden by a declared extension or custom module) and the function is not in
 that version's list. Message: `file.manged is not a function of the file state
-module in Salt 3008`, plus `; did you mean managed?` when exactly one function
-of `m` is within edit distance 2, and `(available in 3008)` / `(removed after
+module in Salt 3008`, plus `; did you mean managed?` when one function of `m`
+within edit distance 2 is closer than all others (amended after review: the
+implementation suggests the strictly closest candidate, not only a single
+candidate), and `(available in 3008)` / `(removed after
 3006)` when another supported version has it.
 
 Both rules honour `# noqa` on the line they report, `per_file_ignores`, and

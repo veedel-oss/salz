@@ -166,7 +166,7 @@ without a master: `pillar` is empty, `grains` holds only the Salt version
 returns the default, `salt['…']` calls return nothing, Salt's filters pass
 values through, and `import_yaml`, `load_yaml`, `{% from "map.jinja" import … %}`
 and `include` read files from the project (relative to the directory of the
-configuration file). Findings point at the line in the source that declares
+configuration file, or the working directory when there is none). Findings point at the line in the source that declares
 the state. As a result:
 
 - states inside loops over pillar or grains data are not seen (no finding,

@@ -56,6 +56,7 @@ impl fmt::Debug for VersionContext {
             .finish_non_exhaustive()
     }
 }
+
 /// Options for [`crate::lint_with`].
 #[derive(Default, Clone, Copy)]
 pub struct LintOptions<'a> {
