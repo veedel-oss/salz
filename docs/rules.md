@@ -109,7 +109,10 @@ declaration is checked:
   existing value or the default, because minijinja values are immutable. Salt's Jinja
   filters pass their input through, its tests are false, its globals are
   undefined, except `load_yaml`, `load_json`, `yaml`, `json` (options such
-  as `yaml(False)` or `json(sort_keys=False)` accepted) and `odict`. Jinja's
+  as `yaml(False)` or `json(sort_keys=False)` accepted), `traverse` (a
+  `:`-delimited path into mappings and lists, else the default) and `odict`;
+  the stand-ins take keyword arguments. `salt[x]` with a key that is not a
+  string (often undefined) is also a callable returning undefined. Jinja's
   `default` filter takes its keywords (`default(x, boolean=True)`) and the
   `callable` test is true for functions and `salt[...]` entries.
   Templates load from the `file_roots` directories, in order (default: the

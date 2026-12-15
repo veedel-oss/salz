@@ -500,6 +500,29 @@ mod tests {
     }
 
     #[test]
+    fn salt_with_undefined_key_is_callable() {
+        let src = "{% set m = {}.method %}{% set v = salt[m]('q', default=[], x=1) %}\
+                   web{{ v }}:\n  pkg.installed: []\n";
+        assert_eq!(ids(src), ["web"]);
+    }
+
+    #[test]
+    fn salt_stubs_take_keyword_arguments() {
+        let src = "{{ 'web' | regex_escape(flags=1) }}{{ 'x' if not ('a' is match('b', flags=1)) }}\
+                   {{ ifelse('a', 1, default=2) }}:\n  pkg.installed: []\n";
+        assert_eq!(ids(src), ["webx"]);
+    }
+
+    #[test]
+    fn traverse_filter_follows_colon_paths() {
+        let src = "{% set d = {'values': {'sources': ['a']}} %}\
+                   {{ (d | traverse('values:sources'))[0] }}{{ d | traverse('values:nope', 'x') }}\
+                   {{ [1, 2] | traverse('1') }}{{ d | traverse('values/sources/0', delimiter='/') }}:\n  \
+                   pkg.installed: []\n";
+        assert_eq!(ids(src), ["ax2a"]);
+    }
+
+    #[test]
     fn callable_test() {
         let src = "{{ 'c' if salt['status.time'] is callable else 'n' }}\
                    {{ 'c' if 1 is callable else 'n' }}{{ 'c' if {} is callable else 'n' }}:\n  \

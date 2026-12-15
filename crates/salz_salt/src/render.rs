@@ -8,7 +8,7 @@ use std::sync::{Arc, OnceLock};
 use minijinja::value::{Kwargs, ObjectRepr, Rest, Serde, Value};
 use minijinja::{AutoEscape, Environment, Error, ErrorKind, UndefinedBehavior};
 
-use crate::stubs::{Data, SaltFunctions};
+use crate::stubs::{Data, SaltFunctions, UndefinedFunction};
 use crate::{SaltVersion, version_data};
 
 /// Instruction budget for one render; stops runaway loops.
@@ -204,6 +204,7 @@ fn build_environment(file_roots: &[PathBuf], version: SaltVersion) -> Environmen
         |v: Value, _indent: Option<Value>, _options: Kwargs| to_json_text(v),
     );
     env.add_filter("default", jinja_default);
+    env.add_filter("traverse", traverse);
     env.add_test("callable", |v: Value| {
         v.as_object()
             .is_some_and(|o| matches!(o.repr(), ObjectRepr::Plain))
@@ -224,17 +225,39 @@ fn add_salt_stubs(env: &mut Environment<'static>, version: SaltVersion) {
     let data = version_data(version);
     for name in data.jinja_filters() {
         if unknown(format!("{{{{ 1 | {name} }}}}"), ErrorKind::UnknownFilter) {
-            env.add_filter(name.clone(), |v: Value, _args: Rest<Value>| v);
+            env.add_filter(name.clone(), pass_through);
         }
     }
     for name in data.jinja_tests() {
         if unknown(format!("{{{{ 1 is {name} }}}}"), ErrorKind::UnknownTest) {
-            env.add_test(name.clone(), |_v: Value, _args: Rest<Value>| false);
+            env.add_test(name.clone(), never);
         }
     }
     for name in data.jinja_globals() {
-        env.add_function(name.clone(), |_args: Rest<Value>| Value::UNDEFINED);
+        env.add_global(name.clone(), Value::from_object(UndefinedFunction));
     }
+}
+
+// Stubs take keywords and up to three positional arguments (minijinja's
+// `Rest` and `&[Value]` reject keywords; five parameters at most).
+fn pass_through(
+    value: Value,
+    _a: Option<Value>,
+    _b: Option<Value>,
+    _c: Option<Value>,
+    _kwargs: Kwargs,
+) -> Value {
+    value
+}
+
+fn never(
+    _value: Value,
+    _a: Option<Value>,
+    _b: Option<Value>,
+    _c: Option<Value>,
+    _kwargs: Kwargs,
+) -> bool {
+    false
 }
 
 fn parse(text: &str, kind: &str) -> Result<Value, Error> {
@@ -275,6 +298,41 @@ fn jinja_default(
     } else {
         value
     })
+}
+
+/// Salt's `traverse(data, key, default=None, delimiter=':')`: the value at a
+/// delimited path of mapping keys and list indices, else the default.
+fn traverse(
+    value: Value,
+    key: String,
+    default: Option<Value>,
+    delimiter: Option<String>,
+    kwargs: Kwargs,
+) -> Result<Value, Error> {
+    let default = match default {
+        Some(v) => v,
+        None => kwargs
+            .get::<Option<Value>>("default")?
+            .unwrap_or(Value::from(())),
+    };
+    let delimiter = match delimiter {
+        Some(d) => d,
+        None => kwargs
+            .get::<Option<String>>("delimiter")?
+            .unwrap_or_else(|| ":".to_owned()),
+    };
+    let mut current = value;
+    for part in key.split(delimiter.as_str()) {
+        let index = match part.parse::<i64>() {
+            Ok(i) if current.kind() == minijinja::value::ValueKind::Seq => Value::from(i),
+            _ => Value::from(part),
+        };
+        match current.get_item(&index) {
+            Ok(next) if !next.is_undefined() => current = next,
+            _ => return Ok(default),
+        }
+    }
+    Ok(current)
 }
 
 fn to_json_text(value: Value) -> Result<Value, Error> {

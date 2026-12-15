@@ -108,7 +108,12 @@ impl Object for SaltFunctions {
     }
 
     fn get_value(self: &Arc<Self>, key: &Value) -> Option<Value> {
-        let name = key.as_str()?;
+        // A key that is not a string (often undefined, computed from data
+        // salz does not have) still names some function: one returning
+        // undefined.
+        let Some(name) = key.as_str() else {
+            return Some(self.function(String::new()));
+        };
         Some(if name.contains('.') {
             self.function(name.to_owned())
         } else {
@@ -197,5 +202,19 @@ pub(crate) fn unknown_method(
             })
         }
         _ => minijinja_contrib::pycompat::unknown_method_callback(state, value, method, args),
+    }
+}
+
+/// A Salt Jinja global: callable with any arguments, returns undefined.
+#[derive(Debug)]
+pub(crate) struct UndefinedFunction;
+
+impl Object for UndefinedFunction {
+    fn repr(self: &Arc<Self>) -> ObjectRepr {
+        ObjectRepr::Plain
+    }
+
+    fn call(self: &Arc<Self>, _state: &mut State<'_, '_>, _args: &[Value]) -> Result<Value, Error> {
+        Ok(Value::UNDEFINED)
     }
 }
