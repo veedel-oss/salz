@@ -10,6 +10,11 @@ static BLOCK_SCALAR_START: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"^\s*(?:-\s+)*(?:[^\s#][^:#]*:\s+)?[|>][-+0-9]*\s*(?:#.*)?$").unwrap()
 });
 
+/// A line holding only a Jinja statement or comment: it renders to nothing,
+/// so it neither ends a block scalar nor belongs to it.
+static JINJA_ONLY: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^\s*(?:\{%.*%\}|\{#.*#\})\s*$").unwrap());
+
 /// The 1-based line a finding about `state` is reported on.
 ///
 /// The search starts at the line declaring the state ID (when it is written
@@ -62,7 +67,7 @@ fn in_block_scalar(lines: &[String]) -> Vec<bool> {
     let mut open: Option<usize> = None;
     for (i, line) in lines.iter().enumerate() {
         if let Some(level) = open {
-            if line.trim().is_empty() || indent(line) > level {
+            if line.trim().is_empty() || JINJA_ONLY.is_match(line) || indent(line) > level {
                 inside[i] = true;
                 continue;
             }
@@ -116,6 +121,15 @@ mod tests {
         // A scalar running to the end of the file: only the ID line is left.
         let to_end = lines("web:\n  file.managed:\n    - contents: |\n        pkg.installed:");
         assert_eq!(locate_state(&to_end, &pkg, false), 1);
+    }
+
+    #[test]
+    fn jinja_lines_inside_block_scalar() {
+        let s = state("web", "docker_container", Some("running"));
+        let text = lines(
+            "web:\n  file.managed:\n    - contents: |\n{%- for x in [1] %}\n        docker_container.running:\n{# note #}\n{%- endfor %}\n  docker_container.running: []\n",
+        );
+        assert_eq!(locate_state(&text, &s, false), 8);
     }
 
     #[test]
