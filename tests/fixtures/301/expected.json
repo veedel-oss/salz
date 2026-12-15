@@ -3,6 +3,11 @@
   "salt_version": "3008",
   "findings": [
     {
+      "file": "fail/block_scalar.sls",
+      "line": 5,
+      "rule": "301"
+    },
+    {
       "file": "fail/extend.sls",
       "line": 6,
       "rule": "301"
@@ -50,6 +55,7 @@
   ],
   "upstream_diverges": [],
   "origin": {
+    "fail/block_scalar.sls": "salz (final review: block scalars)",
     "fail/defaults.yaml": "salz (own edge case)",
     "fail/extend.sls": "salz (own edge case)",
     "fail/import_yaml.sls": "salz (own edge case)",
@@ -63,6 +69,7 @@
     "fail/short_form.sls": "salz (own edge case)",
     "pass/core_modules.sls": "salz (own edge case)",
     "pass/noqa.sls": "salz (own edge case)",
+    "pass/noqa_after_block_scalar.sls": "salz (final review: block scalars)",
     "pass/unknown_module.sls": "salz (own edge case)"
   }
 }

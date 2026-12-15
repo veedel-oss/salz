@@ -1,7 +1,14 @@
 //! Where in the source a rendered state is written.
 
+use std::sync::LazyLock;
+
 use regex::{Regex, escape};
 use salz_salt::StateRef;
+
+/// A line whose value opens a YAML block scalar: `key: |`, `- >-`, `|2` …
+static BLOCK_SCALAR_START: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"^\s*(?:-\s+)*(?:[^\s#][^:#]*:\s+)?[|>][-+0-9]*\s*(?:#.*)?$").unwrap()
+});
 
 /// The 1-based line a finding about `state` is reported on.
 ///
@@ -11,12 +18,13 @@ use salz_salt::StateRef;
 /// line). Not found: the state ID line, else line 1.
 pub fn locate_state(lines: &[String], state: &StateRef, at_function: bool) -> usize {
     let regex = |pattern: String| Regex::new(&pattern).expect("escaped pattern");
+    let inside = in_block_scalar(lines);
     let find = |re: &Regex, from: usize| {
         lines
             .iter()
             .enumerate()
             .skip(from)
-            .find(|(_, line)| re.is_match(line))
+            .find(|(i, line)| !inside[*i] && re.is_match(line))
             .map(|(i, _)| i)
     };
     let id = escape(&state.id);
@@ -45,6 +53,28 @@ pub fn locate_state(lines: &[String], state: &StateRef, at_function: bool) -> us
     id_line.map_or(1, |i| i + 1)
 }
 
+/// For every line, whether it is text of a YAML block scalar: the lines
+/// after one that opens a scalar (`key: |`, `- >-`), while they are blank or
+/// indented deeper than that line.
+fn in_block_scalar(lines: &[String]) -> Vec<bool> {
+    let indent = |line: &str| line.len() - line.trim_start().len();
+    let mut inside = vec![false; lines.len()];
+    let mut open: Option<usize> = None;
+    for (i, line) in lines.iter().enumerate() {
+        if let Some(level) = open {
+            if line.trim().is_empty() || indent(line) > level {
+                inside[i] = true;
+                continue;
+            }
+            open = None;
+        }
+        if BLOCK_SCALAR_START.is_match(line) {
+            open = Some(indent(line));
+        }
+    }
+    inside
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -59,6 +89,33 @@ mod tests {
             module: module.into(),
             function: function.map(Into::into),
         }
+    }
+
+    #[test]
+    fn locate_skips_block_scalars() {
+        let text = lines(
+            "web:\n  file.managed:\n    - contents: |\n        docker_container.running:\n  docker_container.running: []\n",
+        );
+        let s = state("web", "docker_container", Some("running"));
+        assert_eq!(locate_state(&text, &s, false), 5);
+    }
+
+    #[test]
+    fn block_scalar_edges() {
+        let pkg = state("web", "pkg", Some("installed"));
+        // `key: >-` with a blank line inside the scalar.
+        let folded = lines(
+            "web:\n  cmd.run:\n    - name: >-\n        echo pkg.installed:\n\n        pkg.installed:\n  pkg.installed: []\n",
+        );
+        assert_eq!(locate_state(&folded, &pkg, false), 7);
+        // A `- |2` list item.
+        let item = lines(
+            "web:\n  file.managed:\n    - contents:\n      - |2\n          pkg.installed:\n  pkg.installed: []\n",
+        );
+        assert_eq!(locate_state(&item, &pkg, false), 6);
+        // A scalar running to the end of the file: only the ID line is left.
+        let to_end = lines("web:\n  file.managed:\n    - contents: |\n        pkg.installed:");
+        assert_eq!(locate_state(&to_end, &pkg, false), 1);
     }
 
     #[test]
