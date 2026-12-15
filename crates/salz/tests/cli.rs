@@ -532,3 +532,26 @@ fn stdin_is_checked_against_salt_version() {
     assert_eq!(o.status.code(), Some(1));
     assert!(stdout(&o).starts_with("-:2: 301 "), "{}", stdout(&o));
 }
+
+#[test]
+fn stdin_filename_named_from_file_root() {
+    let dir = tempfile::tempdir().unwrap();
+    write(
+        dir.path(),
+        "salz.toml",
+        b"salt_version = \"3008\"\nfile_roots = [\"salt\"]\nselect = [\"version\"]\n",
+    );
+    write(
+        dir.path(),
+        "salt/nginx/map.jinja",
+        b"{% set container = \"docker_container.running\" %}",
+    );
+    let init = "{% from \"nginx/map.jinja\" import container %}\nweb:\n  {{ container }}:\n    - image: nginx\n";
+    let o = salz_stdin(
+        dir.path(),
+        &["check", "--stdin-filename", "salt/nginx/init.sls", "-"],
+        init,
+    );
+    assert_eq!(o.status.code(), Some(1), "{}", stderr(&o));
+    assert!(stdout(&o).contains("301"), "{}", stdout(&o));
+}

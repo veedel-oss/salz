@@ -100,6 +100,7 @@ ignore = ["204"]                          # rule IDs or tags to skip
 verbosity = 0
 salt_version = "3008"                     # enables the version rules 301, 302
 extensions = ["saltext-dockermod"]        # installed Salt extensions
+file_roots = ["salt"]                     # where Salt's files live; default: ["."]
 
 [per_file_ignores]
 "legacy/*.sls" = ["206", "jinja"]
@@ -165,9 +166,12 @@ without a master: `pillar` is empty, `grains` holds only the Salt version
 (`saltversion`, `saltversioninfo`), `pillar.get(key, default)`
 returns the default, `salt['…']` calls return nothing, Salt's filters pass
 values through, and `import_yaml`, `load_yaml`, `{% from "map.jinja" import … %}`
-and `include` read files from the project (relative to the directory of the
-configuration file, or the working directory when there is none). Findings point at the line in the source that declares
-the state. As a result:
+and `include` read files from the project. They are looked up in
+`file_roots`, in order, like Salt's `file_roots` for the `base` environment
+(default: the directory of the configuration file, or the working directory
+when there is none); each file is named after its path in the first root that
+contains it (`salt/nginx/init.sls` with `file_roots = ["salt"]` is `nginx`).
+Findings point at the line in the source that declares the state. As a result:
 
 - states inside loops over pillar or grains data are not seen (no finding,
   never a wrong one);

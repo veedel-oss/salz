@@ -108,8 +108,11 @@ declaration is checked:
   existing value or the default, because minijinja values are immutable. Salt's Jinja
   filters pass their input through, its tests are false, its globals are
   undefined, except `load_yaml`, `load_json`, `yaml`, `json` and `odict`.
-  Templates load only from inside the project root (the configuration
-  file's directory); missing ones are empty. A render needing more than 10
+  Templates load from the `file_roots` directories, in order (default: the
+  configuration file's directory), and only from inside them; missing ones
+  are empty. A linted file is named (`sls`, `tpldir`, `./` imports) after
+  its path in the first file root that contains it, else in the
+  configuration file's directory. A render needing more than 10
   million instructions or 64 levels of nesting (imports included) is
   abandoned. Imported files are rendered in the importing file's render and
   see its variables.

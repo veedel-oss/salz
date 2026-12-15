@@ -1,0 +1,16 @@
+{
+  "description": "Templates are found in file_roots: the module name comes from salt/nginx/map.jinja, imported as nginx/map.jinja.",
+  "findings": [
+    {
+      "file": "salt/nginx/init.sls",
+      "line": 2,
+      "rule": "301"
+    }
+  ],
+  "upstream_diverges": [],
+  "origin": {
+    "salt/nginx/init.sls": "salz (own edge case)",
+    "salt/nginx/map.jinja": "salz (own edge case)",
+    "salz.toml": "salz (own edge case)"
+  }
+}

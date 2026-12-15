@@ -97,6 +97,12 @@ impl Resolver {
         }
 
         let root = absolute(&settings.root);
+        let file_roots: Vec<PathBuf> = settings.file_roots.iter().map(|r| root.join(r)).collect();
+        for (name, path) in settings.file_roots.iter().zip(&file_roots) {
+            if !path.is_dir() {
+                warnings.push(format!(r#"file_roots entry "{name}" does not exist"#));
+            }
+        }
         let cwd = absolute(Path::new("."));
         let exclude = vec![
             matcher(&root, &settings.exclude)?,
@@ -114,7 +120,7 @@ impl Resolver {
                     version,
                     settings.extensions,
                     discover_custom_modules(&root, excluded),
-                    RenderEnv::new(root.clone(), version),
+                    RenderEnv::with_file_roots(root.clone(), file_roots, version),
                 ))
             }
             _ => None,
@@ -283,6 +289,16 @@ mod tests {
             r.version_context().unwrap().extensions,
             ["saltext.dockermod", "saltext-foo"]
         );
+    }
+
+    #[test]
+    fn missing_file_root_warns() {
+        let s = Settings {
+            file_roots: strs(&["nope"]),
+            ..with_version("3008")
+        };
+        let r = Resolver::new(s, Overrides::default()).unwrap();
+        assert_eq!(r.warnings(), [r#"file_roots entry "nope" does not exist"#]);
     }
 
     #[test]

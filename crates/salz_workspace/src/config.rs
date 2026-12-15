@@ -36,6 +36,9 @@ pub struct Settings {
     pub salt_version: Option<String>,
     /// Installed Salt extensions, as written by the user.
     pub extensions: Vec<String>,
+    /// Directories templates are searched in, in order, relative to `root`
+    /// (Salt's `file_roots` of the `base` environment).
+    pub file_roots: Vec<String>,
 }
 
 impl Default for Settings {
@@ -50,6 +53,7 @@ impl Default for Settings {
             lenient_selectors: false,
             salt_version: None,
             extensions: Vec::new(),
+            file_roots: vec![".".to_owned()],
         }
     }
 }
@@ -134,6 +138,7 @@ struct SalzToml {
     verbosity: u8,
     salt_version: Option<VersionValue>,
     extensions: Vec<String>,
+    file_roots: Option<Vec<String>>,
 }
 
 /// `salt_version = "3008"` or `salt_version = 3008`; a float such as
@@ -173,6 +178,7 @@ fn parse_salz_toml(path: &Path, text: &str, root: PathBuf) -> Result<Settings, C
             }
         },
         extensions: t.extensions,
+        file_roots: t.file_roots.unwrap_or_else(|| vec![".".to_owned()]),
     })
 }
 
@@ -338,6 +344,18 @@ mod tests {
         let (s, _) = load_config(&path).unwrap();
         assert_eq!(s.extensions, ["saltext.dockermod", "saltext-vault"]);
         assert_eq!(s.salt_version, None);
+    }
+
+    #[test]
+    fn salz_toml_file_roots() {
+        let dir = tempfile::tempdir().unwrap();
+        let text = "file_roots = [\"salt\", \"formulas/nginx-formula\"]\n";
+        let path = write(dir.path(), SALZ_TOML, text);
+        let (s, _) = load_config(&path).unwrap();
+        assert_eq!(s.file_roots, ["salt", "formulas/nginx-formula"]);
+        let path = write(dir.path(), SALZ_TOML, "");
+        let (s, _) = load_config(&path).unwrap();
+        assert_eq!(s.file_roots, ["."]);
     }
 
     #[test]

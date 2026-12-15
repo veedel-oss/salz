@@ -1,0 +1,3 @@
+salt_version = "3008"
+file_roots = ["salt"]
+select = ["version"]
