@@ -1,11 +1,18 @@
 name: Release
 
+# Organisation policy: GitHub-owned actions only, pinned to a full commit SHA.
+# Tags v* build and publish. A manual run, or a branch push that changes this
+# file, only builds (a dry run); path filters do not apply to tag pushes.
+
 on:
   push:
     tags: ["v*"]
+    branches: ["**"]
+    paths: [".github/workflows/release.yml"]
+  workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 env:
   CARGO_TERM_COLOR: always
@@ -20,14 +27,21 @@ jobs:
           - x86_64-unknown-linux-musl
           - aarch64-unknown-linux-musl
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.target }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add ${{ matrix.target }}
       - name: Install cross
-        run: cargo install cross --locked
+        run: cargo install cross --locked --version 0.2.5
       - name: Build (static, musl)
         run: cross build --release --locked --target ${{ matrix.target }} -p salz
+      - name: Check the binary is statically linked
+        run: |
+          info=$(file "target/${{ matrix.target }}/release/salz")
+          echo "$info"
+          echo "$info" | grep -Eq 'statically linked|static-pie linked'
       - name: Package
         run: |
           name=salz-${{ matrix.target }}
@@ -35,20 +49,27 @@ jobs:
           cp "target/${{ matrix.target }}/release/salz" README.md LICENSE-MIT LICENSE-APACHE THIRD_PARTY_NOTICES.md "$name/"
           tar czf "$name.tar.gz" "$name"
           sha256sum "$name.tar.gz" > "$name.tar.gz.sha256"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: salz-${{ matrix.target }}
           path: salz-${{ matrix.target }}.tar.gz*
 
-  release:
+  publish:
     name: Publish release
     needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           merge-multiple: true
-      - uses: softprops/action-gh-release@v2
-        with:
-          files: salz-*.tar.gz*
-          generate_release_notes: true
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes \
+            --notes "Field test results: https://github.com/${{ github.repository }}/blob/$GITHUB_REF_NAME/docs/field-test.md" \
+            salz-*.tar.gz*
