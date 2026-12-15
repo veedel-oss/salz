@@ -16,18 +16,32 @@ const FUEL: u64 = 10_000_000;
 /// Include/import/macro nesting limit; stops recursive includes early.
 const RECURSION_LIMIT: usize = 64;
 
-/// Renders SLS files of one project: templates are looked up below `root`.
+/// Renders SLS files of one project: templates are looked up in its file
+/// roots, in order, as Salt does for the `base` environment.
 /// Shared across threads; the environment is built on first use.
 pub struct RenderEnv {
-    root: PathBuf,
+    project_root: PathBuf,
+    file_roots: Vec<PathBuf>,
     version: SaltVersion,
     env: OnceLock<Environment<'static>>,
 }
 
 impl RenderEnv {
+    /// One file root: the project root.
     pub fn new(root: PathBuf, version: SaltVersion) -> Self {
+        Self::with_file_roots(root.clone(), vec![root], version)
+    }
+
+    /// Templates are searched in `file_roots`, in order. A file inside no
+    /// file root is named relative to `project_root`.
+    pub fn with_file_roots(
+        project_root: PathBuf,
+        file_roots: Vec<PathBuf>,
+        version: SaltVersion,
+    ) -> Self {
         RenderEnv {
-            root,
+            project_root,
+            file_roots,
             version,
             env: OnceLock::new(),
         }
@@ -42,21 +56,18 @@ impl RenderEnv {
 
     fn environment(&self) -> &Environment<'static> {
         self.env
-            .get_or_init(|| build_environment(&self.root, self.version))
+            .get_or_init(|| build_environment(&self.file_roots, self.version))
     }
 
-    /// `path` relative to the root, with `/` separators: the name relative
-    /// imports are resolved against. Paths outside the root keep their name.
+    /// `path` relative to the first file root containing it, else to the
+    /// project root, with `/` separators: the name relative imports are
+    /// resolved against. Paths outside all of them keep their name.
     fn template_name(&self, path: &Path) -> String {
-        let relative = path
-            .strip_prefix(&self.root)
-            .ok()
-            .map(Path::to_owned)
-            .or_else(|| {
-                let abs_path = std::path::absolute(path).ok()?;
-                let abs_root = std::path::absolute(&self.root).ok()?;
-                abs_path.strip_prefix(abs_root).ok().map(Path::to_owned)
-            });
+        let relative = self
+            .file_roots
+            .iter()
+            .chain(std::iter::once(&self.project_root))
+            .find_map(|root| relative_to(path, root));
         let relative = relative.unwrap_or_else(|| path.to_owned());
         let parts: Vec<String> = relative
             .components()
@@ -65,6 +76,18 @@ impl RenderEnv {
             .collect();
         parts.join("/")
     }
+}
+
+/// `path` relative to `root`, comparing as given and as absolute paths.
+fn relative_to(path: &Path, root: &Path) -> Option<PathBuf> {
+    path.strip_prefix(root)
+        .ok()
+        .map(Path::to_owned)
+        .or_else(|| {
+            let abs_path = std::path::absolute(path).ok()?;
+            let abs_root = std::path::absolute(root).ok()?;
+            abs_path.strip_prefix(abs_root).ok().map(Path::to_owned)
+        })
 }
 
 /// Salt's per-file template variables.
@@ -120,21 +143,27 @@ fn join_path<'s>(name: &'s str, parent: &'s str) -> Cow<'s, str> {
     }
 }
 
-/// Read a template below `root`; anything missing, unreadable or outside the
-/// root is an empty template.
-fn load_template(root: Option<&Path>, name: &str) -> String {
-    let (Some(root), Some(relative)) = (root, normalize(name)) else {
+/// Read a template from the first of `roots` (canonical paths) that has it;
+/// anything missing, unreadable or outside every root is an empty template.
+fn load_template(roots: &[PathBuf], name: &str) -> String {
+    let Some(relative) = normalize(name) else {
         return String::new();
     };
-    match root.join(relative).canonicalize() {
-        Ok(path) if path.starts_with(root) && path.is_file() => std::fs::read_to_string(path)
-            .unwrap_or_default()
-            .replace("\r\n", "\n"),
-        _ => String::new(),
-    }
+    roots
+        .iter()
+        .find_map(|root| match root.join(&relative).canonicalize() {
+            Ok(path) if path.starts_with(root) && path.is_file() => Some(path),
+            _ => None,
+        })
+        .map(|path| {
+            std::fs::read_to_string(path)
+                .unwrap_or_default()
+                .replace("\r\n", "\n")
+        })
+        .unwrap_or_default()
 }
 
-fn build_environment(root: &Path, version: SaltVersion) -> Environment<'static> {
+fn build_environment(file_roots: &[PathBuf], version: SaltVersion) -> Environment<'static> {
     let mut env = Environment::new();
     env.set_undefined_behavior(UndefinedBehavior::Chainable);
     // Salt never auto-escapes; minijinja would JSON-escape `*.yaml` names.
@@ -143,9 +172,12 @@ fn build_environment(root: &Path, version: SaltVersion) -> Environment<'static> 
     env.set_recursion_limit(RECURSION_LIMIT);
     env.set_unknown_method_callback(crate::stubs::unknown_method);
 
-    let canonical_root = root.canonicalize().ok();
+    let roots: Vec<PathBuf> = file_roots
+        .iter()
+        .filter_map(|r| r.canonicalize().ok())
+        .collect();
     env.set_loader(move |name| {
-        let source = load_template(canonical_root.as_deref(), name);
+        let source = load_template(&roots, name);
         Ok(Some(crate::rewrite_salt_tags(&source)))
     });
     env.set_path_join_callback(join_path);

@@ -166,6 +166,23 @@ mod tests {
         fn states(&self, name: &str, source: &str) -> Result<Vec<StateRef>, RenderError> {
             extract_states(&self.dir.path().join(name), source, &self.env())
         }
+
+        /// An environment whose file roots are `roots`, relative to the
+        /// fixture directory.
+        fn roots_env(&self, roots: &[&str]) -> RenderEnv {
+            let top = self.dir.path().to_owned();
+            let roots = roots.iter().map(|r| top.join(r)).collect();
+            RenderEnv::with_file_roots(top, roots, SaltVersion::V3008)
+        }
+
+        fn rooted_ids(&self, roots: &[&str], name: &str, source: &str) -> Vec<String> {
+            let path = self.dir.path().join(name);
+            extract_states(&path, source, &self.roots_env(roots))
+                .unwrap()
+                .into_iter()
+                .map(|s| s.id)
+                .collect()
+        }
     }
 
     fn state(id: &str, module: &str, function: Option<&str>) -> StateRef {
@@ -391,6 +408,70 @@ mod tests {
         fx.write("b.sls", "{% include 'a.sls' %}");
         let err = fx.states("a.sls", "{% include 'b.sls' %}").unwrap_err();
         assert!(matches!(err, RenderError::Jinja(_)), "{err}");
+    }
+
+    const IMPORT_X: &str = "{% from 'm.jinja' import x %}\n{{ x }}:\n  pkg.installed: []\n";
+
+    #[test]
+    fn file_roots_first_root_wins() {
+        let fx = Fixture::new();
+        fx.write("a/m.jinja", "{% set x = 'one' %}");
+        fx.write("b/m.jinja", "{% set x = 'two' %}");
+        assert_eq!(fx.rooted_ids(&["a", "b"], "a.sls", IMPORT_X), ["one"]);
+    }
+
+    #[test]
+    fn import_found_in_later_root() {
+        let fx = Fixture::new();
+        fx.write("b/m.jinja", "{% set x = 'two' %}");
+        assert_eq!(fx.rooted_ids(&["a", "b"], "a.sls", IMPORT_X), ["two"]);
+    }
+
+    #[test]
+    fn file_roots_name_files_relative_to_their_root() {
+        let fx = Fixture::new();
+        let src = "{{ sls }}-{{ tpldir }}:\n  pkg.installed: []\n";
+        assert_eq!(
+            fx.rooted_ids(&["salt"], "salt/nginx/init.sls", src),
+            ["nginx-nginx"]
+        );
+    }
+
+    #[test]
+    fn relative_import_inside_a_root() {
+        let fx = Fixture::new();
+        fx.write("salt/nginx/map.jinja", "{% set x = 'web' %}");
+        let src = "{% from './map.jinja' import x %}\n{{ x }}:\n  pkg.installed: []\n";
+        assert_eq!(
+            fx.rooted_ids(&["salt"], "salt/nginx/init.sls", src),
+            ["web"]
+        );
+    }
+
+    #[test]
+    fn file_roots_confine_each_root() {
+        let fx = Fixture::new();
+        fx.write("secret.jinja", "{% set leaked = 'yes' %}");
+        let src =
+            "{% from '../secret.jinja' import leaked %}\nx{{ leaked }}:\n  pkg.installed: []\n";
+        assert_eq!(fx.rooted_ids(&["salt"], "salt/a.sls", src), ["x"]);
+    }
+
+    #[test]
+    fn file_outside_roots_named_from_project_root() {
+        let fx = Fixture::new();
+        let src = "{{ sls }}:\n  pkg.installed: []\n";
+        assert_eq!(fx.rooted_ids(&["salt"], "other/x.sls", src), ["other.x"]);
+    }
+
+    #[test]
+    fn overlapping_roots_first_one_names_the_file() {
+        let fx = Fixture::new();
+        let src = "{{ sls }}:\n  pkg.installed: []\n";
+        assert_eq!(
+            fx.rooted_ids(&[".", "salt"], "salt/nginx/init.sls", src),
+            ["salt.nginx"]
+        );
     }
 
     #[test]
