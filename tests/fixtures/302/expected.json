@@ -25,6 +25,9 @@
     "fail/typo.sls": "salz (own edge case)",
     "pass/alias_functions.sls": "salz (final review: functions made with alias_function)",
     "pass/not_core_module.sls": "salz (own edge case)",
+    "pass/pillar-top.sls": "salz (field test: salt-formula)",
+    "pass/state_top.sls": "salz (field test: salt-formula)",
+    "pass/top.sls": "salz (field test: salt-formula)",
     "pass/valid.sls": "salz (own edge case)"
   }
 }

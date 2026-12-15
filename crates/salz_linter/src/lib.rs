@@ -43,7 +43,7 @@ pub fn lint(path: &Path, text: &str, enabled: &[&'static Rule]) -> Vec<Finding> 
 /// Like [`lint`], with options. Rules that do not apply to the file's type
 /// are skipped; findings are sorted by line, then rule ID. Also returns why
 /// the file could not be rendered for the version rules, if it could not
-/// (never a finding).
+/// (never a finding). Top files get no version checks.
 pub fn lint_with(
     path: &Path,
     text: &str,
@@ -102,7 +102,7 @@ pub fn lint_with(
     }
 
     let mut render_error = None;
-    if let (Some(ctx), false) = (opts.version, state_rules.is_empty()) {
+    if let (Some(ctx), false, false) = (opts.version, state_rules.is_empty(), is_top_file(path)) {
         match salz_salt::extract_states(path, &lines.join("\n"), &ctx.render) {
             Ok(states) => {
                 let mut seen = HashSet::new();
@@ -139,8 +139,38 @@ fn matching_lines(lines: &[String], id: &str, check: fn(&str) -> bool) -> Vec<us
         .collect()
 }
 
+/// A Salt top file, by name: `top.sls` (Salt's default `state_top`), or a
+/// name ending in `_top.sls` / `-top.sls` (`state_top.sls`, copied or linked
+/// to `top.sls`). Top files map targets to SLS names; read as states they
+/// would look like short-form declarations.
+fn is_top_file(path: &Path) -> bool {
+    let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
+    name == "top.sls" || name.ends_with("_top.sls") || name.ends_with("-top.sls")
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn top_files_by_name() {
+        for name in [
+            "top.sls",
+            "salt/top.sls",
+            "dev/state_top.sls",
+            "pillar-top.sls",
+        ] {
+            assert!(is_top_file(Path::new(name)), "{name}");
+        }
+        for name in [
+            "laptop.sls",
+            "desktop/init.sls",
+            "top.yaml",
+            "-",
+            "stop.sls",
+        ] {
+            assert!(!is_top_file(Path::new(name)), "{name}");
+        }
+    }
+
     use super::*;
 
     fn rule(id: &str) -> &'static Rule {

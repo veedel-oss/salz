@@ -178,6 +178,8 @@ Findings point at the line in the source that declares the state. As a result:
 - `{% do x.update(…) %}`, `.append(…)`, `.extend(…)` and `.insert(…)` change
   nothing (template values are read-only here), which in practice only
   matters for pillar data, which is empty anyway;
+- top files (`top.sls`, `*_top.sls`, `*-top.sls`) are not checked by these
+  two rules;
 - files with another renderer (`#!py`, `#!pyobjects`, …) and files that do
   not render are skipped by these two rules only; `-v` says why.
 
