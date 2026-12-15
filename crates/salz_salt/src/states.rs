@@ -438,6 +438,17 @@ mod tests {
     }
 
     #[test]
+    fn dot_dot_path_named_from_its_root() {
+        let fx = Fixture::new();
+        fx.write("salt/nginx/map.jinja", "{% set x = 'web' %}");
+        let src = "{% from './map.jinja' import x %}\n{{ x }}-{{ sls }}:\n  pkg.installed: []\n";
+        assert_eq!(
+            fx.rooted_ids(&["salt"], "docs/../salt/nginx/init.sls", src),
+            ["web-nginx"]
+        );
+    }
+
+    #[test]
     fn relative_import_inside_a_root() {
         let fx = Fixture::new();
         fx.write("salt/nginx/map.jinja", "{% set x = 'web' %}");

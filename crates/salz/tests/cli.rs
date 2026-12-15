@@ -555,3 +555,30 @@ fn stdin_filename_named_from_file_root() {
     assert_eq!(o.status.code(), Some(1), "{}", stderr(&o));
     assert!(stdout(&o).contains("301"), "{}", stdout(&o));
 }
+
+#[test]
+fn dot_dot_path_from_subdirectory_resolves_relative_import() {
+    let dir = tempfile::tempdir().unwrap();
+    write(
+        dir.path(),
+        "salz.toml",
+        b"salt_version = \"3008\"\nfile_roots = [\"salt\"]\nselect = [\"version\"]\n",
+    );
+    write(
+        dir.path(),
+        "salt/nginx/map.jinja",
+        b"{% set container = \"docker_container.running\" %}",
+    );
+    write(
+        dir.path(),
+        "salt/nginx/init.sls",
+        b"{% from \"./map.jinja\" import container %}\nweb:\n  {{ container }}:\n    - image: nginx\n",
+    );
+    write(dir.path(), "docs/README", b"");
+    let o = salz(
+        &dir.path().join("docs"),
+        &["check", "../salt/nginx/init.sls"],
+    );
+    assert_eq!(o.status.code(), Some(1), "{}", stderr(&o));
+    assert!(stdout(&o).contains("301"), "{}", stdout(&o));
+}

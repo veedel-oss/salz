@@ -84,10 +84,26 @@ fn relative_to(path: &Path, root: &Path) -> Option<PathBuf> {
         .ok()
         .map(Path::to_owned)
         .or_else(|| {
-            let abs_path = std::path::absolute(path).ok()?;
-            let abs_root = std::path::absolute(root).ok()?;
+            let abs_path = lexical_absolute(path)?;
+            let abs_root = lexical_absolute(root)?;
             abs_path.strip_prefix(abs_root).ok().map(Path::to_owned)
         })
+}
+
+/// `path` made absolute with `.` and `..` folded away, without touching the
+/// filesystem (`std::path::absolute` keeps `..` on Unix).
+fn lexical_absolute(path: &Path) -> Option<PathBuf> {
+    let mut out = PathBuf::new();
+    for component in std::path::absolute(path).ok()?.components() {
+        match component {
+            Component::CurDir => {}
+            Component::ParentDir => {
+                out.pop();
+            }
+            other => out.push(other),
+        }
+    }
+    Some(out)
 }
 
 /// Salt's per-file template variables.
