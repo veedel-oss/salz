@@ -34,3 +34,4 @@ jobs:
       - run: cargo test --all
       - run: python3 -m unittest discover -s tools/salt-data
       - run: python3 tools/salt-data/check.py
+      - run: python3 -m unittest discover -s tools/field-test

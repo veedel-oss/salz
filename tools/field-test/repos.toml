@@ -1,0 +1,42 @@
+# Public Salt formulas the field test runs salz on, pinned to a commit.
+# file_roots: where the formula's Salt files live (default ["."]).
+
+[[repo]]
+name = "nginx-formula"
+url = "https://github.com/saltstack-formulas/nginx-formula"
+commit = "e4a1df9c00ed697cb8931f22c9eee99dd46dbe55"
+
+[[repo]]
+name = "salt-formula"
+url = "https://github.com/saltstack-formulas/salt-formula"
+commit = "fceb25284ee945724a3fd84036b393fc3e77bf91"
+
+[[repo]]
+name = "users-formula"
+url = "https://github.com/saltstack-formulas/users-formula"
+commit = "ed4c1f0aaa4c808960371aa1b3b2f60440f1c366"
+
+[[repo]]
+name = "openssh-formula"
+url = "https://github.com/saltstack-formulas/openssh-formula"
+commit = "11aec7223c42d65fdd5ceebc56608f6965a39d88"
+
+[[repo]]
+name = "docker-formula"
+url = "https://github.com/saltstack-formulas/docker-formula"
+commit = "24ecc4b8b5826f0b8b006ac81e107c7267d91590"
+
+[[repo]]
+name = "postgres-formula"
+url = "https://github.com/saltstack-formulas/postgres-formula"
+commit = "fdaa71f835926625343c0d5519a32c63f9abd26d"
+
+[[repo]]
+name = "apache-formula"
+url = "https://github.com/saltstack-formulas/apache-formula"
+commit = "1553a9d5bcce3213900da70b9ba503b2c4ea7860"
+
+[[repo]]
+name = "sysctl-formula"
+url = "https://github.com/saltstack-formulas/sysctl-formula"
+commit = "b84fa090149bdb20ade2bdb788371aeea4739521"
