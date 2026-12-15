@@ -136,12 +136,14 @@ struct SalzToml {
     extensions: Vec<String>,
 }
 
-/// `salt_version = "3008"` or `salt_version = 3008`.
+/// `salt_version = "3008"` or `salt_version = 3008`; a float such as
+/// `3008.6` is read only to say that it must be quoted.
 #[derive(Debug, Deserialize)]
 #[serde(untagged)]
 enum VersionValue {
     Text(String),
     Number(u64),
+    Float(f64),
 }
 
 fn parse_salz_toml(path: &Path, text: &str, root: PathBuf) -> Result<Settings, ConfigError> {
@@ -157,10 +159,19 @@ fn parse_salz_toml(path: &Path, text: &str, root: PathBuf) -> Result<Settings, C
         per_file_ignores: t.per_file_ignores.into_iter().collect(),
         verbosity: t.verbosity,
         lenient_selectors: false,
-        salt_version: t.salt_version.map(|v| match v {
-            VersionValue::Text(s) => s,
-            VersionValue::Number(n) => n.to_string(),
-        }),
+        salt_version: match t.salt_version {
+            None => None,
+            Some(VersionValue::Text(s)) => Some(s),
+            Some(VersionValue::Number(n)) => Some(n.to_string()),
+            Some(VersionValue::Float(f)) => {
+                return Err(ConfigError::Parse {
+                    path: path.to_owned(),
+                    message: format!(
+                        r#"salt_version {f} is a number; write it as a string: "{f}""#
+                    ),
+                });
+            }
+        },
         extensions: t.extensions,
     })
 }
@@ -327,6 +338,18 @@ mod tests {
         let (s, _) = load_config(&path).unwrap();
         assert_eq!(s.extensions, ["saltext.dockermod", "saltext-vault"]);
         assert_eq!(s.salt_version, None);
+    }
+
+    #[test]
+    fn salz_toml_salt_version_float_asks_for_a_string() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = write(dir.path(), SALZ_TOML, "salt_version = 3008.6\n");
+        let err = load_config(&path).unwrap_err().to_string();
+        assert!(
+            err.contains(r#"salt_version 3008.6 is a number; write it as a string: "3008.6""#),
+            "{err}"
+        );
+        assert!(!err.contains("VersionValue"), "{err}");
     }
 
     #[test]
