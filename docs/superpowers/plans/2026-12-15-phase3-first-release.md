@@ -54,7 +54,7 @@ formulas with every wrong 301/302 fixed.
    named relative to that root, and its imports must resolve. Pinned by
    Task 3 `stdin_filename_named_from_file_root`.
 2. **Overlapping roots** (`[".", "salt"]`). The first root containing the
-   file names it, so `salt/nginx/init.sls` is `sls = salt.nginx.init`, as in
+   file names it, so `salt/nginx/init.sls` is `sls = salt.nginx`, as in
    Salt. Pinned by Task 2 `overlapping_roots_first_one_names_the_file`.
 3. **Block scalars at the end of a file, block scalars with blank lines
    inside, and `- |` list items.** None of their content may be matched.
@@ -196,7 +196,7 @@ formulas with every wrong 301/302 fixed.
   // roots [salt]; other/x.sls "{{ sls }}:\n  pkg.installed: []\n" → id "other.x"
 
   #[test] fn overlapping_roots_first_one_names_the_file()
-  // roots [".", "salt"]; salt/nginx/init.sls "{{ sls }}:\n..." → id "salt.nginx.init"
+  // roots [".", "salt"]; salt/nginx/init.sls "{{ sls }}:\n..." → id "salt.nginx"
   ```
 
 - [ ] **Step 2: Run them and watch them fail**

@@ -180,6 +180,11 @@ Findings point at the line in the source that declares the state. As a result:
   matters for pillar data, which is empty anyway;
 - top files (`top.sls`, `*_top.sls`, `*-top.sls`) are not checked by these
   two rules;
+- pillar files look like states to salz and can get wrong 301/302
+  findings (`service: [rsyslog]` reads as `service.rsyslog`); keep them out
+  with `exclude = ["pillar/"]`;
+- a symlink inside a file root that points outside it is not followed
+  (Salt follows it); list its target as a file root of its own;
 - files with another renderer (`#!py`, `#!pyobjects`, …) and files that do
   not render are skipped by these two rules only; `-v` says why.
 

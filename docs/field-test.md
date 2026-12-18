@@ -13,6 +13,9 @@ real-world code, and as many files rendered as possible.
 
 The numbers are the same for Salt 3006 and 3008.
 
+"Rendered" counts the files whose states were checked, plus the top files,
+which are skipped on purpose (salt-formula has three).
+
 | Formula | Commit | SLS files | Rendered | 301 | 302 |
 |---|---|---:|---:|---:|---:|
 | nginx-formula | `e4a1df9` | 33 | 30 | 0 | 0 |

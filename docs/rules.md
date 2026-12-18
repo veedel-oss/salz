@@ -107,18 +107,23 @@ declaration is checked:
   `d`). Python's `dict`/`list`/`str` methods work; the mutating `update`,
   `append`, `extend` and `insert` do nothing and `setdefault` returns the
   existing value or the default, because minijinja values are immutable;
-  `str.format` formats undefined arguments as empty text. Salt's Jinja
+  `str.format` formats undefined positional arguments as empty text
+  (undefined keyword arguments fail the render). Salt's Jinja
   filters pass their input through, its tests are false, its globals are
   undefined, except `load_yaml`, `load_json`, `yaml`, `json` (options such
   as `yaml(False)` or `json(sort_keys=False)` accepted), `traverse` (a
-  `:`-delimited path into mappings and lists, else the default) and `odict`;
-  the stand-ins take keyword arguments. `salt[x]` with a key that is not a
+  `:`-delimited path into mappings and lists, else the default; unlike Salt
+  it does not search mappings inside a list for a key that is not a number)
+  and `odict`;
+  the stand-ins take keyword arguments and at most three positional
+  arguments after the input (a fourth fails the render). `salt[x]` with a key that is not a
   string (often undefined) is also a callable returning undefined. Jinja's
   `default` filter takes its keywords (`default(x, boolean=True)`) and the
   `callable` test is true for functions and `salt[...]` entries.
   Templates load from the `file_roots` directories, in order (default: the
   configuration file's directory), and only from inside them; missing ones
-  are empty. A linted file is named (`sls`, `tpldir`, `./` imports) after
+  are empty. A symlink in a root that leads outside it is not followed
+  (Salt follows it, `fileserver_followsymlinks`). A linted file is named (`sls`, `tpldir`, `./` imports) after
   its path in the first file root that contains it, else in the
   configuration file's directory. A render needing more than 10
   million instructions or 64 levels of nesting (imports included) is
@@ -135,6 +140,9 @@ declaration is checked:
 - Top files (`top.sls`, or a name ending in `_top.sls` or `-top.sls`) get no
   301/302 checks: they map targets to SLS names, which would read as
   short-form states.
+- Pillar files are linted like state files when they are in the linted
+  paths: their nesting can read as states and give wrong 301/302 findings.
+  Known limit; exclude the pillar tree.
 - A file that cannot be rendered produces no 301/302 finding and no error;
   `-v` prints the reason. The other rules are unaffected.
 

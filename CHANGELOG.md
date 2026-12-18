@@ -11,8 +11,8 @@ The first release: an independent successor to
 
 ### Added
 
-- The rules of salt-lint, with the same IDs: formatting (201–219) and
-  deprecation (901–915). Where salz differs from salt-lint, the difference
+- The rules of salt-lint, with the same IDs: formatting (201–214, 216, 217,
+  219) and deprecation (901–915). Where salz differs from salt-lint, the difference
   is declared in [`docs/rules.md`](docs/rules.md).
 - Salt version checks for Salt 3006 and 3008 (`salt_version` or
   `--salt-version`):
